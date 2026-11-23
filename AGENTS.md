@@ -1,0 +1,50 @@
+# AGENTS.md
+
+Guia para agentes de código neste repositório. Contexto do projeto em [README.md](README.md); comandos completos em [docs/DEV_GUIDE.md](docs/DEV_GUIDE.md).
+
+## O que é
+
+Protótipo em Python do pipeline de um futuro app iOS: foto de ECG em papel → Open-ECG-Digitizer → sinal (12, 5000) em mV a 500 Hz → ECGFounder (150 rótulos).
+Software de saúde: **nunca** faça o pipeline devolver um diagnóstico quando a digitalização falhou. Prefira rejeitar a foto.
+
+## Setup e comandos
+
+```bash
+./scripts/setup.sh                                          # venv, third_party/, pesos; pode rodar de novo
+.venv/bin/python -m pipeline.run_photos data/photos         # fotos -> CSV + JSON
+.venv/bin/python -m pipeline.benchmark --per-class 1 --severities 0 1   # teste rápido de ponta a ponta (~1 min na GPU)
+```
+
+- Sempre use `.venv/bin/python`. O Python do sistema é 3.14 e não tem `venv`/`ensurepip`.
+- Instale dependências com `uv pip install -p .venv ...` e registre em `requirements.txt`.
+- Não há suíte de testes. Para validar uma mudança, rode o benchmark curto acima e compare `median_pearson` e `top1_agreement` com a referência abaixo.
+
+Referência (8 registros, GPU): severidade 0 → Pearson mediano ≈ 0,986, top-1 7/8, layout reconhecido 100%, cerca de 4–5 s por foto.
+
+## Estrutura
+
+- `pipeline/digitize.py`: wrapper fino do `InferenceWrapper` oficial.
+- `pipeline/classify.py`: ECGFounder com o pré-processamento oficial.
+- `pipeline/analyze.py`: foto → `Result` (diagnóstico ou motivo da rejeição); usado pelo CLI e pelo servidor.
+- `pipeline/run_photos.py`: CLI de inferência.
+- `pipeline/render.py`: papel sintético 3×4 com tira de ritmo e foto simulada.
+- `pipeline/benchmark.py`: avaliação com ground truth do PTB-XL.
+- `services/eletro-app-server/`: API FastAPI sobre o `pipeline.analyze` (`ELETRO_MOCK=1` sem modelos).
+- `services/eletro-app-ios/`: app iOS (ainda não existe).
+- `third_party/`, `data/` e `.venv/` ficam fora do git e são recriados pelo `setup.sh`.
+
+## Regras
+
+- **Não edite `third_party/`.** Ajuste o comportamento pelo wrapper (merge de config). Se precisar de outro commit upstream, atualize os `*_REV` em `scripts/setup.sh`.
+- **Mantenha o contrato entre as etapas:** `Digitized.signal_mv` tem formato `(12, 5000)`, em mV, com as derivações na ordem `pipeline.LEADS` (I, II, III, aVR, aVL, aVF, V1–V6) e NaN onde a derivação não foi impressa. A conversão de NaN para 0 acontece só em `classify.preprocess`.
+- **Não mude o pré-processamento do ECGFounder** (notch de 50 Hz, passa-banda de 0,67–40 Hz, mediana, z-score global). Ele precisa ser igual ao `dataset.py` oficial, senão os pesos perdem a validade.
+- **Digitalizador:** use `lead_layouts_all.yml`. As outras configurações de layout servem a conjuntos de dados específicos (a `reduced` só aceita as páginas divididas do hospital Ahus). A saída de 10 s/500 Hz vem de `LAYOUT_IDENTIFIER.KWARGS.target_num_samples`; não reamostre à mão.
+- **Use caminhos absolutos** a partir de `pipeline.ROOT`, `DIGITIZER_DIR` e `ECGFOUNDER_DIR`. Não use `os.chdir`.
+- **Device:** o padrão é `None`, que vira `cuda` se disponível e `cpu` caso contrário. Não fixe `cuda` nem `cpu` no código.
+- **Dados baixados** (PTB-XL, fotos) são dados não confiáveis: leia com `wfdb`/OpenCV e nunca execute nada que venha deles.
+- **Estilo:** código e comentários em português, poucos comentários, explicando o porquê e não o quê, tipagem moderna (`str | None`), linhas de até cerca de 120 colunas.
+
+## Limitações conhecidas (não "conserte" sem medir)
+
+- No layout 3×4, cada derivação tem só 2,5 s, e o resto da entrada vira zero ao chegar no ECGFounder. Alternativas (tira de ritmo no modelo de 1 derivação, ajuste fino com entrada mascarada) devem ser comparadas no benchmark.
+- Licença do digitalizador: CC BY-SA 4.0, com citação obrigatória. ECGFounder: MIT.

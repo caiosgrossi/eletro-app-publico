@@ -1,0 +1,74 @@
+"""Foto de ECG -> resultado estruturado (diagnóstico ou motivo da rejeição).
+
+Ponto de entrada único para o CLI e o servidor: o que o app recebe é exatamente o que medimos aqui.
+"""
+
+import subprocess
+from dataclasses import asdict, dataclass, field
+
+import numpy as np
+
+from . import DIGITIZER_DIR, ECGFOUNDER_DIR, LEADS, ROOT
+from .classify import ECGFounder
+from .digitize import Digitizer
+
+# Provisório até a calibração do R2/R3: no 3×4 cada derivação cobre ~25% do traçado, então abaixo disso
+# a derivação foi perdida ou cortada e o diagnóstico usaria zeros no lugar dela.
+MIN_LEAD_COVERAGE = 0.1
+
+
+@dataclass
+class Result:
+    status: str  # "ok" | "rejected"
+    reason: str | None = None  # "digitization_error" | "unknown_layout" | "missing_leads"
+    detail: str | None = None
+    layout: str | None = None
+    layout_cost: float | None = None
+    coverage: dict[str, float] = field(default_factory=dict)
+    top: list[dict] = field(default_factory=list)
+    versions: dict[str, str | None] = field(default_factory=dict)
+    signal_mv: np.ndarray | None = None  # (12, 5000), NaN onde a derivação não foi impressa
+
+    def to_dict(self, with_signal: bool = False) -> dict:
+        d = asdict(self)
+        d["signal_mv"] = None
+        if with_signal and self.signal_mv is not None:
+            d["signal_mv"] = [[None if np.isnan(v) else round(float(v), 4) for v in lead] for lead in self.signal_mv]
+        return d
+
+
+def _git_rev(path) -> str | None:
+    try:
+        return subprocess.run(["git", "-C", str(path), "rev-parse", "--short", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+class Analyzer:
+    def __init__(self, device: str | None = None, top_k: int = 8):
+        self.digitizer = Digitizer(device)
+        self.model = ECGFounder(device)
+        self.top_k = top_k
+        self.versions = {"pipeline": _git_rev(ROOT), "digitizer": _git_rev(DIGITIZER_DIR),
+                         "ecgfounder": _git_rev(ECGFOUNDER_DIR)}
+
+    def __call__(self, image_path: str) -> Result:
+        try:
+            d = self.digitizer(image_path)
+        except Exception as e:
+            return Result("rejected", "digitization_error", str(e), versions=self.versions)
+
+        coverage = {lead: round(float((~np.isnan(s)).mean()), 3) for lead, s in zip(LEADS, d.signal_mv)}
+        base = dict(layout=d.layout, layout_cost=round(d.layout_cost, 4), coverage=coverage,
+                    versions=self.versions, signal_mv=d.signal_mv)
+        if d.layout == "Unknown layout":
+            # sem layout as derivações estão em posição arbitrária
+            return Result("rejected", "unknown_layout", **base)
+        missing = [lead for lead, c in coverage.items() if c < MIN_LEAD_COVERAGE]
+        if missing:
+            return Result("rejected", "missing_leads", ", ".join(missing), **base)
+
+        probs = self.model.predict(d.signal_mv)
+        top = [{"label": lbl, "prob": round(p, 3)} for lbl, p in self.model.top(probs, self.top_k)]
+        return Result("ok", top=top, **base)
