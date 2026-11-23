@@ -30,7 +30,8 @@ Ajuste a URL na engrenagem do app (botão "Testar conexão").
 Mock no Mac, rodando da raiz do repo (não precisa de modelos nem do `setup.sh`):
 
 ```bash
-python3 -m venv /tmp/eletro-mock && /tmp/eletro-mock/bin/pip install fastapi uvicorn python-multipart
+# o python3 do macOS é 3.9; o servidor precisa de 3.10+, então o venv sai do uv (brew install uv)
+uv venv -p 3.12 /tmp/eletro-mock && uv pip install -p /tmp/eletro-mock fastapi uvicorn python-multipart
 ELETRO_MOCK=1 /tmp/eletro-mock/bin/python -m uvicorn --app-dir services/eletro-app-server app:app --host 0.0.0.0
 ```
 

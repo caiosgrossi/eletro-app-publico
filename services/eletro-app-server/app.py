@@ -14,6 +14,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, UploadFile
 
+if sys.version_info < (3, 10):
+    sys.exit("eletro-app-server precisa de Python 3.10+ (o python3 do macOS é 3.9; use `uv venv -p 3.12`).")
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
