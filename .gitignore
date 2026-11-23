@@ -7,3 +7,9 @@ data/
 /*.zip
 /*.tar.gz
 /ptb-xl-*/
+# gerados pelo XcodeGen/Xcode
+*.xcodeproj/
+services/eletro-app-ios/EletroApp/Info.plist
+xcuserdata/
+DerivedData/
+.DS_Store

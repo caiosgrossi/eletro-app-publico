@@ -1,0 +1,48 @@
+# eletro-app-ios
+
+App SwiftUI (iOS 17+): escaneia o ECG em papel, envia para o [eletro-app-server](../eletro-app-server/README.md) e mostra
+os achados ou o motivo da rejeição. Não guarda fotos nem resultados no aparelho.
+
+## Rodar
+
+Precisa de Mac com Xcode 15+ e do [XcodeGen](https://github.com/yonaskolb/XcodeGen), que gera o `.xcodeproj` a partir
+do `project.yml` (o `.xcodeproj` fica fora do git).
+
+```bash
+brew install xcodegen
+cd services/eletro-app-ios
+xcodegen            # rode de novo sempre que criar/remover arquivos ou mudar o project.yml
+open EletroApp.xcodeproj
+```
+
+Para rodar no iPhone, preencha `DEVELOPMENT_TEAM` no `project.yml` com o seu Team ID (Xcode > Settings > Accounts) e
+rode `xcodegen` de novo. Com conta gratuita, o app instalado expira em 7 dias. O bundle id
+`br.ufmg.dcc.eletro.app` precisa ser único na Apple; se o Xcode reclamar, troque no `project.yml`.
+
+## Servidor
+
+Ajuste a URL na engrenagem do app (botão "Testar conexão").
+
+| Cenário | Servidor | URL no app |
+|---|---|---|
+| Simulador, sem GPU | mock no próprio Mac (abaixo) | `http://localhost:8000` |
+| iPhone na mesma Wi-Fi | servidor com `--host 0.0.0.0` | `http://<ip-do-servidor>:8000` |
+| iPhone em qualquer rede | servidor + `tailscale serve --bg 8000` na máquina da GPU | `https://<maquina>.<tailnet>.ts.net` |
+
+Mock no Mac, rodando da raiz do repo (não precisa de modelos nem do `setup.sh`):
+
+```bash
+python3 -m venv /tmp/eletro-mock && /tmp/eletro-mock/bin/pip install fastapi uvicorn python-multipart
+ELETRO_MOCK=1 /tmp/eletro-mock/bin/python -m uvicorn --app-dir services/eletro-app-server app:app --host 0.0.0.0
+```
+
+O app só aceita HTTP em endereços locais (`NSAllowsLocalNetworking`); fora da rede local, use HTTPS.
+
+## Estrutura
+
+- `ContentView.swift`: fluxo captura → análise → resultado.
+- `DocumentScanner.swift`: scanner de documentos do VisionKit, que recorta o papel e corrige a perspectiva. Só funciona
+  no aparelho; no simulador use "Escolher da galeria".
+- `APIClient.swift`: chamadas ao servidor e preparo da imagem (JPEG 0,9, orientação corrigida, lado maior ≤ 4032 px).
+- `Models.swift`: espelho do `Result` do `pipeline/analyze.py` e textos de rejeição.
+- `ResultView.swift`, `SettingsView.swift`: telas de resultado e ajustes.
