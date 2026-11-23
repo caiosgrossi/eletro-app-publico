@@ -55,7 +55,9 @@ class Analyzer:
         self.versions = {"pipeline": _git_rev(ROOT), "digitizer": _git_rev(DIGITIZER_DIR),
                          "ecgfounder": _git_rev(ECGFOUNDER_DIR)}
 
-    def __call__(self, image_path: str) -> Result:
+    def __call__(self, image_path: str, gate: bool = True) -> Result:
+        """gate=False só para avaliação: a foto continua marcada como rejeitada, mas recebe probabilidades
+        para medir o que o filtro evita. O app e o servidor usam sempre o padrão."""
         try:
             d = self.digitizer(image_path)
         except Exception as e:
@@ -64,12 +66,15 @@ class Analyzer:
         coverage = {lead: round(float((~np.isnan(s)).mean()), 3) for lead, s in zip(LEADS, d.signal_mv)}
         base = dict(layout=d.layout, layout_cost=round(d.layout_cost, 4), coverage=coverage,
                     versions=self.versions, signal_mv=d.signal_mv)
+        reason, detail = None, None
         if d.layout == "Unknown layout":
             # sem layout as derivações estão em posição arbitrária
-            return Result("rejected", "unknown_layout", **base)
-        missing = [lead for lead, c in coverage.items() if c < MIN_LEAD_COVERAGE]
-        if missing:
-            return Result("rejected", "missing_leads", ", ".join(missing), **base)
+            reason = "unknown_layout"
+        elif missing := [lead for lead, c in coverage.items() if c < MIN_LEAD_COVERAGE]:
+            reason, detail = "missing_leads", ", ".join(missing)
+        if reason:
+            probs = None if gate else self.model.predict(d.signal_mv)
+            return Result("rejected", reason, detail, probs=probs, **base)
 
         probs = self.model.predict(d.signal_mv)
         top = [{"label": lbl, "prob": round(p, 3)} for lbl, p in self.model.top(probs, self.top_k)]

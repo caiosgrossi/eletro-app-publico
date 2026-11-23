@@ -3,13 +3,17 @@
 Para cada registro: sinal original -> ECGFounder (teto)
                     sinal -> papel -> foto simulada (severidade s) -> pipeline.analyze (o mesmo código do app)
 O ground truth diagnóstico é o laudo do PTB-XL mapeado para os 150 rótulos (third_party/ECGFounder/csv/ptbxl_label.csv).
-Reporta as classes com pelo menos --min-pos positivos no fold, com IC de 95% por bootstrap de registros.
+Reporta as classes com pelo menos --min-pos positivos no fold, com IC de 95% por bootstrap de registros, em dois modos:
+  app:     como o app, só nas fotos aceitas pelo filtro (mais a taxa de rejeição);
+  forçado: em todas as fotos, classificando o que foi digitalizado mesmo quando o app rejeitaria; sem sinal algum
+           (erro de digitalização), o modelo recebe um sinal vazio.
 
 Uso: python -m pipeline.evaluate --severities 0 [--limit 20] [--name fold10]
 Retoma de onde parou: cada registro fica em cache em <saída>/cache/.
 """
 
 import argparse
+import contextlib
 import json
 import subprocess
 import time
@@ -29,6 +33,7 @@ from .render import render_paper, simulate_photo
 
 PTBXL_FULL = ROOT / "ptb-xl-1.0.3"  # cópia completa local, se existir; senão baixa sob demanda
 OUT_ROOT = ROOT / "data" / "experiments"
+CACHE_VERSION = 2  # v2: probabilidades também nas fotos rejeitadas (modo forçado)
 MAX_LAG = 50  # amostras (100 ms): o traço digitalizado sai deslocado alguns ms em relação ao WFDB
 
 
@@ -75,9 +80,10 @@ def aligned_metrics(gt: np.ndarray, est: np.ndarray) -> dict:
     return {"pearson_aligned": med(corrs), "gain": med(gains), "lag_ms": med(lags)}
 
 
-def run_record(ecg_id: int, filename_hr: str, severities: list[float], analyze: Analyzer, work: Path) -> dict:
+def run_record(ecg_id: int, filename_hr: str, severities: list[float], analyze: Analyzer, work: Path,
+               p_empty: np.ndarray) -> dict:
     gt = read_signal(filename_hr)
-    out = {"p_ref": analyze.model.predict(gt)}
+    out = {"p_ref": analyze.model.predict(gt), "cache_version": CACHE_VERSION}
     paper = work / f"{ecg_id}_paper.png"
     render_paper(gt, str(paper))
     for sev in severities:
@@ -85,11 +91,11 @@ def run_record(ecg_id: int, filename_hr: str, severities: list[float], analyze: 
         # seed por (registro, severidade): a mesma foto em qualquer execução
         simulate_photo(str(paper), str(photo), sev, np.random.default_rng([ecg_id, round(sev * 10)]))
         t0 = time.time()
-        r = analyze(str(photo))
+        r = analyze(str(photo), gate=False)
         key = f"s{sev:.1f}"
         out[f"{key}_seconds"] = time.time() - t0
         out[f"{key}_status"] = r.reason or "ok"
-        out[f"{key}_p"] = r.probs if r.probs is not None else np.full(150, np.nan)
+        out[f"{key}_p"] = r.probs if r.probs is not None else p_empty
         if r.signal_mv is not None:
             out.update({f"{key}_{k}": v for k, v in signal_metrics(gt, r.signal_mv).items()})
             out.update({f"{key}_{k}": v for k, v in aligned_metrics(gt, r.signal_mv).items()})
@@ -137,15 +143,22 @@ def main() -> None:
 
     analyze = Analyzer(args.device)
     tasks = analyze.model.labels
+    p_empty = analyze.model.predict(np.full((12, 5000), np.nan))
+    # o digitalizador imprime diagnósticos internos a cada foto; vão para o log para não atropelar a barra
+    log = open(out_dir / "digitizer.log", "a")
     keys = [f"s{s:.1f}" for s in args.severities]
     rejected = 0
     bar = tqdm(labels.itertuples(), total=len(labels), unit="ECG", dynamic_ncols=True)
     for row in bar:
         f = cache / f"{row.Index}.npz"
         # cache vale só se tiver todas as severidades pedidas
-        if f.exists() and all(f"{k}_p" in np.load(f).files for k in keys):
-            continue
-        res = run_record(row.Index, row.filename_hr, args.severities, analyze, work)
+        if f.exists():
+            cached = np.load(f)
+            if "cache_version" in cached.files and int(cached["cache_version"]) == CACHE_VERSION \
+                    and all(f"{k}_p" in cached.files for k in keys):
+                continue
+        with contextlib.redirect_stdout(log):
+            res = run_record(row.Index, row.filename_hr, args.severities, analyze, work, p_empty)
         np.savez(f, **res)
         rejected += sum(res[f"{k}_status"] != "ok" for k in keys)
         bar.set_postfix(rejeitadas=rejected, s_por_foto=f"{np.mean([res[f'{k}_seconds'] for k in keys]):.1f}")
@@ -168,12 +181,15 @@ def main() -> None:
             per_record.append({"ecg_id": i, "severity": k, "status": str(r[f"{k}_status"]),
                                **{m: float(r.get(f"{k}_{m}", np.nan)) for m in
                                   ("pearson", "snr_db", "coverage", "pearson_aligned", "gain", "lag_ms", "seconds")}})
-        for j in tqdm(cls, desc=f"bootstrap {k}", unit="classe", leave=False):
-            if not 0 < y[ok, j].sum() < ok.sum():
-                continue
-            stats = bootstrap_auroc(y[ok, j], p[ok, j], ref[ok, j], args.boot, rng)
-            per_class.append({"severity": k, "label": tasks[j], "n_pos": int(y[ok, j].sum()), **stats})
+        for mode, sel in (("app", ok), ("forced", np.ones_like(ok))):
+            for j in tqdm(cls, desc=f"bootstrap {k} {mode}", unit="classe", leave=False):
+                if not 0 < y[sel, j].sum() < sel.sum():
+                    continue
+                stats = bootstrap_auroc(y[sel, j], p[sel, j], ref[sel, j], args.boot, rng)
+                per_class.append({"severity": k, "mode": mode, "label": tasks[j], "n": int(sel.sum()),
+                                  "n_pos": int(y[sel, j].sum()), **stats})
         pc = pd.DataFrame([c for c in per_class if c["severity"] == k])
+        app, forced = pc[pc["mode"] == "app"], pc[pc["mode"] == "forced"]
         pr = pd.DataFrame([r for r in per_record if r["severity"] == k])
         summary[k] = {
             "rejection_rate": float(1 - ok.mean()),
@@ -183,10 +199,13 @@ def main() -> None:
             "median_gain": float(pr.gain.median()),
             "median_lag_ms": float(pr.lag_ms.median()),
             "median_seconds": float(pr.seconds.median()),
-            "mean_auroc": float(pc.auroc.mean()) if len(pc) else None,
-            "mean_auroc_ref": float(pc.auroc_ref.mean()) if len(pc) else None,
+            "app_mean_auroc": float(app.auroc.mean()) if len(app) else None,
+            "app_mean_auroc_ref": float(app.auroc_ref.mean()) if len(app) else None,
+            "forced_mean_auroc": float(forced.auroc.mean()) if len(forced) else None,
+            "forced_mean_auroc_ref": float(forced.auroc_ref.mean()) if len(forced) else None,
         }
 
+    log.close()
     pd.DataFrame(per_record).to_csv(out_dir / "per_record.csv", index=False)
     pd.DataFrame(per_class).to_csv(out_dir / "per_class.csv", index=False)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
