@@ -28,9 +28,11 @@ class Result:
     top: list[dict] = field(default_factory=list)
     versions: dict[str, str | None] = field(default_factory=dict)
     signal_mv: np.ndarray | None = None  # (12, 5000), NaN onde a derivação não foi impressa
+    probs: np.ndarray | None = None  # (150,), para avaliação; fica fora do JSON do servidor
 
     def to_dict(self, with_signal: bool = False) -> dict:
         d = asdict(self)
+        d.pop("probs")
         d["signal_mv"] = None
         if with_signal and self.signal_mv is not None:
             d["signal_mv"] = [[None if np.isnan(v) else round(float(v), 4) for v in lead] for lead in self.signal_mv]
@@ -71,4 +73,4 @@ class Analyzer:
 
         probs = self.model.predict(d.signal_mv)
         top = [{"label": lbl, "prob": round(p, 3)} for lbl, p in self.model.top(probs, self.top_k)]
-        return Result("ok", top=top, **base)
+        return Result("ok", top=top, probs=probs, **base)
