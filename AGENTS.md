@@ -10,7 +10,7 @@ Software de saúde: **nunca** faça o pipeline devolver um diagnóstico quando a
 ## Setup e comandos
 
 ```bash
-./scripts/setup.sh                                          # pipeline/servidor: venv, third_party/, pesos; pode rodar de novo
+./scripts/setup.sh                                          # pipeline/servidor: venv, third_party/, pesos; pode rodar de novo; --pesquisa: ECGFlow e ImageKit
 ./scripts/setup-ios.sh                                      # app (só macOS): xcodegen + abre o projeto
 .venv/bin/python -m pipeline.run_photos data/photos         # fotos -> CSV + JSON
 .venv/bin/python -m pipeline.benchmark --per-class 1 --severities 0 1   # teste rápido de ponta a ponta (~1 min na GPU)

@@ -25,6 +25,13 @@ O script pode ser rodado de novo sem problema. Ele:
    - `third_party/ECGFounder/checkpoint/12_lead_ECGFounder.pth` (cerca de 370 MB, HuggingFace);
 4. baixa os metadados do PTB-XL em `data/ptbxl/`. Os sinais são baixados sob demanda pelo benchmark.
 
+Downloads interrompidos não ficam valendo: cada arquivo é baixado como `.part` e só é renomeado no fim, então basta
+rodar de novo.
+
+`./scripts/setup.sh --pesquisa` também prepara o que só os experimentos usam: ECGFlow (código e 6 modelos) e
+ECG-Image-Kit, este num venv próprio `.venv-imagekit` (Python 3.10 e TensorFlow, cerca de 2 GB). O servidor não
+precisa disso.
+
 `third_party/` e `data/` ficam fora do git.
 
 ## Rodar em fotos
