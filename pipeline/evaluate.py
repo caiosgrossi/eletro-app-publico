@@ -10,6 +10,8 @@ Reporta as classes com pelo menos --min-pos positivos no fold, com IC de 95% por
 
 Uso: python -m pipeline.evaluate --severities 0 [--limit 20] [--name fold10]
 Retoma de onde parou: cada registro fica em cache em <saída>/cache/.
+Em paralelo: rode --shard 1/2 e --shard 2/2 com o mesmo --name (cada um só preenche o cache) e depois o mesmo comando
+sem --shard, que só agrega.
 """
 
 import argparse
@@ -128,7 +130,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=None, help="só os N primeiros registros (teste rápido)")
     ap.add_argument("--name", default=None, help="pasta em data/experiments/ (padrão: <data>_fold<N>)")
     ap.add_argument("--device", default=None, help="padrão: cuda se disponível")
+    ap.add_argument("--shard", default=None, help="k/n: processa só a k-ésima de n partes e não agrega")
     args = ap.parse_args()
+    shard = tuple(map(int, args.shard.split("/"))) if args.shard else None
 
     out_dir = OUT_ROOT / (args.name or f"{date.today()}_fold{args.fold}")
     cache, work = out_dir / "cache", out_dir / "work"
@@ -139,29 +143,42 @@ def main() -> None:
         labels = labels.iloc[: args.limit]
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
-    (out_dir / "config.json").write_text(json.dumps({**vars(args), "commit": commit, "n": len(labels)}, indent=2))
+    config = "config.json" if not shard else f"config_shard{shard[0]}of{shard[1]}.json"
+    (out_dir / config).write_text(json.dumps({**vars(args), "commit": commit, "n": len(labels)}, indent=2))
 
-    analyze = Analyzer(args.device)
-    tasks = analyze.model.labels
-    p_empty = analyze.model.predict(np.full((12, 5000), np.nan))
-    # o digitalizador imprime diagnósticos internos a cada foto; vão para o log para não atropelar a barra
-    log = open(out_dir / "digitizer.log", "a")
     keys = [f"s{s:.1f}" for s in args.severities]
-    rejected = 0
-    bar = tqdm(labels.itertuples(), total=len(labels), unit="ECG", dynamic_ncols=True)
-    for row in bar:
-        f = cache / f"{row.Index}.npz"
-        # cache vale só se tiver todas as severidades pedidas
-        if f.exists():
-            cached = np.load(f)
-            if "cache_version" in cached.files and int(cached["cache_version"]) == CACHE_VERSION \
-                    and all(f"{k}_p" in cached.files for k in keys):
-                continue
-        with contextlib.redirect_stdout(log):
-            res = run_record(row.Index, row.filename_hr, args.severities, analyze, work, p_empty)
-        np.savez(f, **res)
-        rejected += sum(res[f"{k}_status"] != "ok" for k in keys)
-        bar.set_postfix(rejeitadas=rejected, s_por_foto=f"{np.mean([res[f'{k}_seconds'] for k in keys]):.1f}")
+
+    def cached(ecg_id: int) -> bool:
+        # cache vale só se for da versão atual e tiver todas as severidades pedidas
+        f = cache / f"{ecg_id}.npz"
+        if not f.exists():
+            return False
+        z = np.load(f)
+        return "cache_version" in z.files and int(z["cache_version"]) == CACHE_VERSION \
+            and all(f"{k}_p" in z.files for k in keys)
+
+    mine = labels.iloc[shard[0] - 1::shard[1]] if shard else labels
+    todo = [row for row in mine.itertuples() if not cached(row.Index)]
+    if todo:
+        analyze = Analyzer(args.device)  # só carrega os modelos se houver o que processar
+        p_empty = analyze.model.predict(np.full((12, 5000), np.nan))
+        # o digitalizador imprime diagnósticos internos a cada foto; vão para o log para não atropelar a barra
+        log = open(out_dir / "digitizer.log", "a")
+        rejected = 0
+        desc = f"parte {shard[0]}/{shard[1]}" if shard else None
+        bar = tqdm(todo, desc=desc, unit="ECG", dynamic_ncols=True)
+        for row in bar:
+            with contextlib.redirect_stdout(log):
+                res = run_record(row.Index, row.filename_hr, args.severities, analyze, work, p_empty)
+            np.savez(cache / f"{row.Index}.npz", **res)
+            rejected += sum(res[f"{k}_status"] != "ok" for k in keys)
+            bar.set_postfix(rejeitadas=rejected, s_por_foto=f"{np.mean([res[f'{k}_seconds'] for k in keys]):.1f}")
+        log.close()
+    if shard:
+        print(f"parte {shard[0]}/{shard[1]} concluída ({len(mine)} ECGs). Agregue rodando o mesmo comando sem --shard "
+              "quando todas as partes terminarem.")
+        return
+    tasks = (ECGFOUNDER_DIR / "tasks.txt").read_text().strip().splitlines()
 
     # agrega a partir do cache
     ids = list(labels.index)
@@ -188,7 +205,7 @@ def main() -> None:
                 stats = bootstrap_auroc(y[sel, j], p[sel, j], ref[sel, j], args.boot, rng)
                 per_class.append({"severity": k, "mode": mode, "label": tasks[j], "n": int(sel.sum()),
                                   "n_pos": int(y[sel, j].sum()), **stats})
-        pc = pd.DataFrame([c for c in per_class if c["severity"] == k])
+        pc = pd.DataFrame([c for c in per_class if c["severity"] == k], columns=["mode", "auroc", "auroc_ref"])
         app, forced = pc[pc["mode"] == "app"], pc[pc["mode"] == "forced"]
         pr = pd.DataFrame([r for r in per_record if r["severity"] == k])
         summary[k] = {
@@ -205,7 +222,6 @@ def main() -> None:
             "forced_mean_auroc_ref": float(forced.auroc_ref.mean()) if len(forced) else None,
         }
 
-    log.close()
     pd.DataFrame(per_record).to_csv(out_dir / "per_record.csv", index=False)
     pd.DataFrame(per_class).to_csv(out_dir / "per_class.csv", index=False)
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
