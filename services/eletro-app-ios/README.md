@@ -6,13 +6,11 @@ os achados ou o motivo da rejeição. Não guarda fotos nem resultados no aparel
 ## Rodar
 
 Precisa de Mac com Xcode 15+ e do [XcodeGen](https://github.com/yonaskolb/XcodeGen), que gera o `.xcodeproj` a partir
-do `project.yml` (o `.xcodeproj` fica fora do git).
+do `project.yml` (o `.xcodeproj` fica fora do git). **Não rode o `scripts/setup.sh`**: ele prepara só o servidor.
 
 ```bash
 brew install xcodegen
-cd services/eletro-app-ios
-xcodegen            # rode de novo sempre que criar/remover arquivos ou mudar o project.yml
-open EletroApp.xcodeproj
+./scripts/setup-ios.sh   # na raiz do repo; rode de novo ao criar/remover arquivos ou mudar o project.yml
 ```
 
 Para rodar no iPhone, preencha `DEVELOPMENT_TEAM` no `project.yml` com o seu Team ID (Xcode > Settings > Accounts) e

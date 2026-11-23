@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prepara o ambiente do protótipo: venv, repositórios de terceiros e pesos.
+# Prepara o pipeline e o servidor (Linux com GPU): venv, repositórios de terceiros, pesos e dados.
+# Baixa vários GB. O app iOS não precisa disto: use scripts/setup-ios.sh no Mac.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

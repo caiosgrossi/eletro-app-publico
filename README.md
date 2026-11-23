@@ -48,11 +48,26 @@ pipeline/
 services/
   eletro-app-server/  API FastAPI sobre o pipeline.analyze (modo mock sem modelos)
   eletro-app-ios/     app SwiftUI: scanner, envio, resultado (projeto gerado pelo XcodeGen)
-scripts/setup.sh  ambiente, repositórios de terceiros e pesos
+scripts/setup.sh      pipeline e servidor: ambiente, repositórios de terceiros e pesos
+scripts/setup-ios.sh  app: gera e abre o projeto do Xcode
 docs/DEV_GUIDE.md como rodar
 ```
 
 ## Início rápido
+
+Cada serviço tem o próprio setup; não rode o `setup.sh` só para compilar o app.
+
+**App iOS** (Mac com Xcode 15+): não baixa modelos nem Python.
+
+```bash
+brew install xcodegen
+./scripts/setup-ios.sh      # gera e abre o EletroApp.xcodeproj
+```
+
+Para testar no simulador sem GPU, suba o servidor em modo mock no próprio Mac: veja
+[services/eletro-app-ios/README.md](services/eletro-app-ios/README.md).
+
+**Pipeline e servidor** (Linux com GPU NVIDIA): baixa vários GB (PyTorch, repositórios de terceiros, pesos, PTB-XL).
 
 ```bash
 ./scripts/setup.sh
@@ -60,6 +75,5 @@ docs/DEV_GUIDE.md como rodar
 .venv/bin/python -m uvicorn --app-dir services/eletro-app-server app:app --host 0.0.0.0 --port 8000   # servidor
 ```
 
-O app iOS precisa de Mac com Xcode: veja [services/eletro-app-ios/README.md](services/eletro-app-ios/README.md).
 Endpoints do servidor em [services/eletro-app-server/README.md](services/eletro-app-server/README.md) e o resto em
 [docs/DEV_GUIDE.md](docs/DEV_GUIDE.md).

@@ -9,6 +9,9 @@
 
 ## Setup
 
+Este guia é do pipeline e do servidor. Para só compilar o app iOS, use `./scripts/setup-ios.sh` no Mac
+(ver [services/eletro-app-ios/README.md](../services/eletro-app-ios/README.md)).
+
 ```bash
 ./scripts/setup.sh
 ```
