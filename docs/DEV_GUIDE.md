@@ -33,9 +33,9 @@ cp ~/minhas_fotos/*.jpg data/photos/
 
 Para cada imagem são gerados:
 - `data/output/<nome>.csv`: sinal digitalizado em mV, 500 Hz, colunas I..V6. As células vazias são trechos que não aparecem no papel.
-- `data/output/<nome>.json`: layout detectado, `layout_cost`, cobertura por derivação e os principais diagnósticos.
+- `data/output/<nome>.json`: `status` (`ok` ou `rejected`), motivo da rejeição, layout detectado, `layout_cost`, cobertura por derivação e os principais diagnósticos.
 
-Fotos com layout não reconhecido são **rejeitadas** e não recebem diagnóstico.
+Fotos com erro de digitalização, layout não reconhecido ou derivação faltando são **rejeitadas** e não recebem diagnóstico (o CSV não é gerado).
 
 Dicas para a foto: papel plano, ocupando a maior parte do quadro, sem sombra forte, com inclinação abaixo de cerca de 45°, no formato padrão de 25 mm/s e 10 mm/mV.
 
@@ -63,6 +63,15 @@ Saídas em `data/benchmark/`:
 O AUROC do "sinal original" é o teto: o que o ECGFounder acerta sem perda nenhuma. A diferença para o da "foto digitalizada" é o custo da foto e da digitalização.
 
 ## Uso em código
+
+```python
+from pipeline.analyze import Analyzer
+
+analyze = Analyzer()
+r = analyze("foto.jpg")    # r.status "ok" | "rejected", r.reason, r.top, r.signal_mv, r.to_dict()
+```
+
+Por etapa:
 
 ```python
 from pipeline.digitize import Digitizer

@@ -4,14 +4,26 @@
 
 App iOS que fotografa um ECG em papel, digitaliza o traçado e roda um modelo de diagnóstico com pesos abertos.
 
-> **Status:** protótipo de pesquisa do pipeline em Python. O app iOS ainda não existe.
+> **Status:** MVP de pesquisa. O pipeline, o servidor e o app iOS funcionam de ponta a ponta; o app ainda não foi
+> compilado em aparelho e os limiares de rejeição são provisórios.
 > **Não é um dispositivo médico** e não deve ser usado para decisões clínicas.
 
-## Pipeline
+## Arquitetura
 
 ```
-foto → Open-ECG-Digitizer → sinal 12 derivações (mV, 500 Hz, 10 s) → ECGFounder → 150 rótulos
+app iOS ──foto JPEG──▶ eletro-app-server (GPU) ──▶ pipeline.analyze ──▶ achados ou motivo da rejeição
+(scanner VisionKit)    POST /v1/analyze
+
+pipeline: foto → Open-ECG-Digitizer → sinal 12 derivações (mV, 500 Hz, 10 s) → ECGFounder → 150 rótulos
 ```
+
+O app e o servidor são serviços separados. O digitalizador tem muito processamento fora da rede neural e licença
+CC BY-SA, o que torna inviável rodá-lo no aparelho por enquanto. No servidor, digitalizador e classificador rodam no
+mesmo processo.
+
+**Rejeição de foto:** o pipeline nunca devolve diagnóstico quando a digitalização falha. Hoje ele rejeita fotos com erro
+de digitalização, com layout não reconhecido ou com alguma derivação de cobertura abaixo de 10% (limiar provisório,
+a calibrar com o benchmark).
 
 | Etapa | Projeto | Licença |
 |---|---|---|
@@ -29,9 +41,13 @@ Ver [limitações](docs/DEV_GUIDE.md#limitações-conhecidas).
 pipeline/
   digitize.py     wrapper do Open-ECG-Digitizer (imagem -> sinal)
   classify.py     ECGFounder com o pré-processamento oficial
-  run_photos.py   CLI: fotos -> CSV do sinal + JSON de diagnósticos
+  analyze.py      foto -> Result (achados ou motivo da rejeição); usado pelo CLI e pelo servidor
+  run_photos.py   CLI: fotos -> CSV do sinal + JSON do resultado
   render.py       gera ECG sintético em papel e simula foto de celular
   benchmark.py    avaliação ponta a ponta com ground truth do PTB-XL
+services/
+  eletro-app-server/  API FastAPI sobre o pipeline.analyze (modo mock sem modelos)
+  eletro-app-ios/     app SwiftUI: scanner, envio, resultado (projeto gerado pelo XcodeGen)
 scripts/setup.sh  ambiente, repositórios de terceiros e pesos
 docs/DEV_GUIDE.md como rodar
 ```
@@ -40,7 +56,10 @@ docs/DEV_GUIDE.md como rodar
 
 ```bash
 ./scripts/setup.sh
-.venv/bin/python -m pipeline.run_photos data/photos
+.venv/bin/python -m pipeline.run_photos data/photos      # linha de comando
+.venv/bin/python -m uvicorn --app-dir services/eletro-app-server app:app --host 0.0.0.0 --port 8000   # servidor
 ```
 
-Detalhes em [docs/DEV_GUIDE.md](docs/DEV_GUIDE.md).
+O app iOS precisa de Mac com Xcode: veja [services/eletro-app-ios/README.md](services/eletro-app-ios/README.md).
+Endpoints do servidor em [services/eletro-app-server/README.md](services/eletro-app-server/README.md) e o resto em
+[docs/DEV_GUIDE.md](docs/DEV_GUIDE.md).

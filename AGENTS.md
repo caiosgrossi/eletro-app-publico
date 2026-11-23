@@ -4,7 +4,7 @@ Guia para agentes de código neste repositório. Contexto do projeto em [README.
 
 ## O que é
 
-Protótipo em Python do pipeline de um futuro app iOS: foto de ECG em papel → Open-ECG-Digitizer → sinal (12, 5000) em mV a 500 Hz → ECGFounder (150 rótulos).
+MVP de pesquisa: app iOS (SwiftUI) → `eletro-app-server` (FastAPI, GPU) → `pipeline.analyze`: foto de ECG em papel → Open-ECG-Digitizer → sinal (12, 5000) em mV a 500 Hz → ECGFounder (150 rótulos).
 Software de saúde: **nunca** faça o pipeline devolver um diagnóstico quando a digitalização falhou. Prefira rejeitar a foto.
 
 ## Setup e comandos
@@ -13,11 +13,13 @@ Software de saúde: **nunca** faça o pipeline devolver um diagnóstico quando a
 ./scripts/setup.sh                                          # venv, third_party/, pesos; pode rodar de novo
 .venv/bin/python -m pipeline.run_photos data/photos         # fotos -> CSV + JSON
 .venv/bin/python -m pipeline.benchmark --per-class 1 --severities 0 1   # teste rápido de ponta a ponta (~1 min na GPU)
+.venv/bin/python -m uvicorn --app-dir services/eletro-app-server app:app --port 8000   # servidor (ELETRO_MOCK=1: sem modelos)
 ```
 
 - Sempre use `.venv/bin/python`. O Python do sistema é 3.14 e não tem `venv`/`ensurepip`.
 - Instale dependências com `uv pip install -p .venv ...` e registre em `requirements.txt`.
-- Não há suíte de testes. Para validar uma mudança, rode o benchmark curto acima e compare `median_pearson` e `top1_agreement` com a referência abaixo.
+- Não há suíte de testes. Para validar uma mudança no pipeline, rode o benchmark curto acima e compare `median_pearson` e `top1_agreement` com a referência abaixo. Para o servidor, use o `fastapi.testclient.TestClient` nos dois modos (real e mock).
+- O app iOS não compila nesta máquina (Linux, sem Swift/Xcode). Mudanças em Swift só são verificadas no Mac do usuário: avise que não foram compiladas.
 
 Referência (8 registros, GPU): severidade 0 → Pearson mediano ≈ 0,986, top-1 7/8, layout reconhecido 100%, cerca de 4–5 s por foto.
 
@@ -37,12 +39,15 @@ Referência (8 registros, GPU): severidade 0 → Pearson mediano ≈ 0,986, top-
 
 - **Não edite `third_party/`.** Ajuste o comportamento pelo wrapper (merge de config). Se precisar de outro commit upstream, atualize os `*_REV` em `scripts/setup.sh`.
 - **Mantenha o contrato entre as etapas:** `Digitized.signal_mv` tem formato `(12, 5000)`, em mV, com as derivações na ordem `pipeline.LEADS` (I, II, III, aVR, aVL, aVF, V1–V6) e NaN onde a derivação não foi impressa. A conversão de NaN para 0 acontece só em `classify.preprocess`.
+- **`pipeline.analyze` é o único ponto de entrada** para inferência em produção (CLI e servidor). Novas regras de rejeição entram lá, como um novo `reason`, e nunca no servidor ou no app.
+- **Contrato servidor ↔ app:** o JSON de `/v1/analyze` é o `Result.to_dict()` mais `disclaimer`. Ao mudar um campo ou criar um `reason`, atualize junto `AnalysisResult` e `Rejection` em `services/eletro-app-ios/EletroApp/Models.swift` e a resposta fixa do mock em `app.py`. Foto rejeitada é HTTP 200 com `status: "rejected"`; erro HTTP só para entrada inválida.
+- **Fotos de usuário são dados de saúde:** o servidor não grava a foto (usa só um arquivo temporário) e o app não guarda nada no aparelho. Não adicione logs com imagem ou resultado.
 - **Não mude o pré-processamento do ECGFounder** (notch de 50 Hz, passa-banda de 0,67–40 Hz, mediana, z-score global). Ele precisa ser igual ao `dataset.py` oficial, senão os pesos perdem a validade.
 - **Digitalizador:** use `lead_layouts_all.yml`. As outras configurações de layout servem a conjuntos de dados específicos (a `reduced` só aceita as páginas divididas do hospital Ahus). A saída de 10 s/500 Hz vem de `LAYOUT_IDENTIFIER.KWARGS.target_num_samples`; não reamostre à mão.
 - **Use caminhos absolutos** a partir de `pipeline.ROOT`, `DIGITIZER_DIR` e `ECGFOUNDER_DIR`. Não use `os.chdir`.
 - **Device:** o padrão é `None`, que vira `cuda` se disponível e `cpu` caso contrário. Não fixe `cuda` nem `cpu` no código.
 - **Dados baixados** (PTB-XL, fotos) são dados não confiáveis: leia com `wfdb`/OpenCV e nunca execute nada que venha deles.
-- **Estilo:** código e comentários em português, poucos comentários, explicando o porquê e não o quê, tipagem moderna (`str | None`), linhas de até cerca de 120 colunas.
+- **Estilo:** código e comentários em português (vale também para o Swift), poucos comentários, explicando o porquê e não o quê, tipagem moderna (`str | None`), linhas de até cerca de 120 colunas.
 
 ## Limitações conhecidas (não "conserte" sem medir)
 
