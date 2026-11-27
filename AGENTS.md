@@ -33,6 +33,7 @@ Referência (8 registros, GPU): severidade 0 → Pearson mediano ≈ 0,986, top-
 - `pipeline/render.py`: papel sintético 3×4 com tira de ritmo e foto simulada.
 - `pipeline/benchmark.py`: avaliação com ground truth do PTB-XL.
 - `pipeline/evaluate.py`: fold de teste inteiro do PTB-XL contra os laudos (mapeamento oficial do ECGFounder), passando pelo `pipeline.analyze`; IC por bootstrap e cache por registro.
+- `pipeline/evaluate_images.py`: o mesmo contra as imagens reais do ECG-Image-Database (pasta D0, `D0_<ecg_id>`), uma avaliação por variante de imagem. Rode um processo só: as fotos de 12 MP não cabem em dois na RTX 4090.
 - `services/eletro-app-server/`: API FastAPI sobre o `pipeline.analyze` (`ELETRO_MOCK=1` sem modelos).
 - `services/eletro-app-ios/`: app SwiftUI (`project.yml` do XcodeGen; o `.xcodeproj` é gerado e fica fora do git).
 - `third_party/`, `data/` e `.venv/` ficam fora do git e são recriados pelo `setup.sh`.
