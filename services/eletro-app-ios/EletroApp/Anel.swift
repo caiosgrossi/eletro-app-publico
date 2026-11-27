@@ -8,11 +8,17 @@ struct Anel: View {
     var mostraTexto = true
     @State private var visivel = false
 
+    // abaixo de 1% a ponta arredondada viraria uma bolinha solta no topo do anel
+    private var fracao: CGFloat {
+        guard visivel, let prob, prob >= 0.01 else { return 0 }
+        return CGFloat(prob)
+    }
+
     var body: some View {
         ZStack {
             Circle().stroke(.quaternary, lineWidth: espessura)
             Circle()
-                .trim(from: 0, to: CGFloat(visivel ? prob ?? 0 : 0))
+                .trim(from: 0, to: fracao)
                 .stroke(.tint, style: StrokeStyle(lineWidth: espessura, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if mostraTexto {

@@ -14,7 +14,6 @@ A escolha das imagens de cada código SCP e as legendas em português são nossa
 | `litfl-AV-sequential-pacing-2-2` | https://litfl.com/pacemaker-rhythms-normal-patterns/ | https://litfl.com/wp-content/uploads/2018/08/AV-sequential-pacing-2-2.jpg |
 | `litfl-AVNRT-resolves-with-adenosine-3` | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/AVNRT-resolves-with-adenosine-3.jpg |
 | `litfl-Anterior-Q-waves-recent-MI` | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Anterior-Q-waves-recent-MI.jpg |
-| `litfl-Anterior-T-wave-inversion-with-Q-waves` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Anterior-T-wave-inversion-with-Q-waves.jpg |
 | `litfl-Appropriate-discordance-paced-rhythm1-2` | https://litfl.com/pacemaker-rhythms-normal-patterns/ | https://litfl.com/wp-content/uploads/2018/08/Appropriate-discordance-paced-rhythm1-2.jpg |
 | `litfl-Biphasic-T-waves-due-to-ischaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Biphasic-T-waves-due-to-ischaemia.jpg |
 | `litfl-Congenital-Long-QT-Syndrome-ECG-LQTS-2` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Congenital-Long-QT-Syndrome-ECG-LQTS-2.jpg |
@@ -75,12 +74,10 @@ A escolha das imagens de cada código SCP e as legendas em português são nossa
 | `litfl-HCM-ECG` | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2021/04/HCM-ECG.png |
 | `litfl-HCM-asymmetrical-septal-hypertrophy-ECG` | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/HCM-asymmetrical-septal-hypertrophy-ECG.jpg |
 | `litfl-HCM-pattern-with-asymmetrical-septal-hypertrophy` | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/HCM-pattern-with-asymmetrical-septal-hypertrophy.jpg |
-| `litfl-Hidden-P-waves-in-sinus-tachycardia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Hidden-P-waves-in-sinus-tachycardia.jpg |
 | `litfl-Hypocalcaemia-peolonged-QTc` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Hypocalcaemia-peolonged-QTc.jpg |
 | `litfl-Hypokalaemia-QTc-500-potassium-1-9` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Hypokalaemia-QTc-500-potassium-1.9.jpg |
 | `litfl-Inferior-Left-Ventricular-Aneurysm-2` | https://litfl.com/left-ventricular-aneursym-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-Left-Ventricular-Aneurysm-2.jpg |
 | `litfl-Inferior-T-wave-inversion-due-to-acute-ischaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-T-wave-inversion-due-to-acute-ischaemia.jpg |
-| `litfl-Inferior-T-wave-inversion-with-Q-waves` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-T-wave-inversion-with-Q-waves.jpg |
 | `litfl-Ischaemia1-2` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Ischaemia1-2.jpg |
 | `litfl-LBBB-QRS-morphology-M-shaped` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2021/01/LBBB-QRS-morphology-M-shaped.png |
 | `litfl-LMCA-2` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/LMCA-2.jpg |

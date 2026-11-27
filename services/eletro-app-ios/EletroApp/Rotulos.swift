@@ -105,14 +105,13 @@ enum Catalogo {
                exemplosAproximados: false,
                figuras: [
                    Figura(asset: "litfl-Q-waves-with-old-inferior-AMI", secao: .comoReconhecer, legenda: "Ondas Q de um infarto inferior antigo em II, III e aVF", pagina: URL(string: "https://litfl.com/q-wave-ecg-library/")!),
-                   Figura(asset: "litfl-Inferior-T-wave-inversion-with-Q-waves", secao: .comoReconhecer, legenda: "Onda T invertida com ondas Q inferiores: infarto prévio", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
                    Figura(asset: "litfl-ECG-Inferior-AMI-STEMI-3", secao: .exemplos, legenda: "Infarto inferior agudo: supradesnivelamento de ST em II, III e aVF", pagina: URL(string: "https://litfl.com/inferior-stemi-ecg-library/")!),
                ]),
         Rotulo(id: "ASMI", en: "Anteroseptal myocardial infarction", pt: "Infarto anterosseptal", sigla: "IAM AS", tipo: .diagnostico, classe: .mi,
                resumo: "Sinais de infarto no septo e na parede anterior, como ondas Q ou perda da onda R, de V1 a V3 ou V4. No PTB-XL inclui infartos antigos.",
                exemplosAproximados: true,
                figuras: [
-                   Figura(asset: "litfl-Anterior-T-wave-inversion-with-Q-waves", secao: .comoReconhecer, legenda: "Ondas Q e T invertida nas derivações anteriores após um infarto recente", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
+                   Figura(asset: "litfl-Anterior-Q-waves-recent-MI", secao: .comoReconhecer, legenda: "Ondas Q e T invertida nas derivações anteriores após um infarto recente", pagina: URL(string: "https://litfl.com/q-wave-ecg-library/")!),
                    Figura(asset: "litfl-ECG-AMI-anteroseptal-Prolonged-Qtc", secao: .exemplos, legenda: "Infarto anterosseptal (com QT prolongado)", pagina: URL(string: "https://litfl.com/qt-interval-ecg-library/")!),
                ]),
         Rotulo(id: "LVH", en: "Left ventricular hypertrophy", pt: "Hipertrofia ventricular esquerda", sigla: "HVE", tipo: .diagnostico, classe: .hyp,
@@ -211,7 +210,6 @@ enum Catalogo {
                exemplosAproximados: false,
                figuras: [
                    Figura(asset: "litfl-Anterior-Q-waves-recent-MI", secao: .comoReconhecer, legenda: "Ondas Q nas derivações anteriores após um infarto recente", pagina: URL(string: "https://litfl.com/q-wave-ecg-library/")!),
-                   Figura(asset: "litfl-Anterior-T-wave-inversion-with-Q-waves", secao: .comoReconhecer, legenda: "Ondas Q e T invertida nas derivações anteriores", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
                ]),
         Rotulo(id: "ALMI", en: "Anterolateral myocardial infarction", pt: "Infarto anterolateral", sigla: "IAM AL", tipo: .diagnostico, classe: .mi,
                resumo: "Sinais de infarto nas paredes anterior e lateral: V3 a V6, I e aVL.",
@@ -477,7 +475,7 @@ enum Catalogo {
                figuras: [
                    Figura(asset: "litfl-Inferior-T-wave-inversion-due-to-acute-ischaemia", secao: .comoReconhecer, legenda: "T invertida em II, III e aVF por isquemia aguda", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
                    Figura(asset: "litfl-lateral-wall-ischemia-I-avl1-590x187", secao: .comoReconhecer, legenda: "T invertida em I e aVL por isquemia aguda", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
-                   Figura(asset: "litfl-Anterior-T-wave-inversion-with-Q-waves", secao: .comoReconhecer, legenda: "T invertida nas derivações anteriores após um infarto recente", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
+                   Figura(asset: "litfl-Anterior-Q-waves-recent-MI", secao: .comoReconhecer, legenda: "T invertida nas derivações anteriores após um infarto recente", pagina: URL(string: "https://litfl.com/q-wave-ecg-library/")!),
                    Figura(asset: "litfl-Left-ventricular-hypertrophy-with-T-wave-inversion", secao: .comoReconhecer, legenda: "T invertida na hipertrofia ventricular esquerda", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
                    Figura(asset: "litfl-Right-bundle-branch-block-with-T-wave-inversion", secao: .comoReconhecer, legenda: "T invertida de V1 a V3, esperada no bloqueio de ramo direito", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
                ]),
@@ -537,7 +535,6 @@ enum Catalogo {
                exemplosAproximados: true,
                figuras: [
                    Figura(asset: "litfl-ECG-Camel-hump-hidden-p-waves", secao: .comoReconhecer, legenda: "Na taquicardia, a onda P pode se esconder na T anterior (\"corcova de camelo\")", pagina: URL(string: "https://litfl.com/sinus-tachycardia-ecg-library/")!),
-                   Figura(asset: "litfl-Hidden-P-waves-in-sinus-tachycardia", secao: .comoReconhecer, legenda: "Ondas P escondidas na taquicardia sinusal", pagina: URL(string: "https://litfl.com/t-wave-ecg-library/")!),
                ]),
         Rotulo(id: "SARRH", en: "Sinus arrhythmia", pt: "Arritmia sinusal", sigla: "Arritmia sin.", tipo: .ritmo, classe: nil,
                resumo: "Ritmo sinusal com variação da frequência acompanhando a respiração. Em geral é normal, sobretudo em jovens.",
