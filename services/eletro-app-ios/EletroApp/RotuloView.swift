@@ -59,10 +59,9 @@ struct RotuloView: View {
                 }
             } else {
                 Section {
-                    ForEach(Array(Set(rotulo.figuras.map(\.pagina))).sorted { $0.absoluteString < $1.absoluteString },
-                            id: \.self) { pagina in
-                        Link(destination: pagina) {
-                            Label(pagina.lastPathComponent, systemImage: "arrow.up.right.square")
+                    ForEach(fontes(rotulo), id: \.pagina) { figura in
+                        Link(destination: figura.pagina) {
+                            Label("LITFL: \(figura.fonte)", systemImage: "arrow.up.right.square")
                         }
                         .font(.footnote)
                     }
@@ -80,6 +79,12 @@ struct RotuloView: View {
         .fullScreenCover(item: $ampliada) { figura in
             ImagemAmpliada(figura: figura)
         }
+    }
+
+    /// Uma figura por página de origem, na ordem em que aparecem.
+    private func fontes(_ rotulo: Rotulo) -> [Figura] {
+        var vistas = Set<URL>()
+        return rotulo.figuras.filter { vistas.insert($0.pagina).inserted }
     }
 }
 
