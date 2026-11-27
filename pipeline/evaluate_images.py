@@ -57,7 +57,7 @@ def run_record(ecg_id: int, analyze: Analyzer, p_empty: np.ndarray) -> dict:
     gt, _ = wfdb.rdsamp(str(d / d.name))  # idêntico ao records500 do PTB-XL
     gt = gt.T
     out = {"p_ref": analyze.model.predict(gt), "cache_version": CACHE_VERSION}
-    for key, path in variants(ecg_id).items():
+    for key, path in tqdm(variants(ecg_id).items(), desc=f"{ecg_id}", unit="imagem", leave=False):
         t0 = time.time()
         r = analyze(str(path), gate=False)
         out[f"{key}_seconds"] = time.time() - t0
