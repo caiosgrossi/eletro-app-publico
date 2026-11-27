@@ -26,6 +26,7 @@ class Result:
     layout_cost: float | None = None
     coverage: dict[str, float] = field(default_factory=dict)
     top: list[dict] = field(default_factory=list)
+    scores: list[dict] = field(default_factory=list)  # os 71 códigos SCP, {"code", "prob"}, da maior prob. para a menor
     versions: dict[str, str | None] = field(default_factory=dict)
     signal_mv: np.ndarray | None = None  # (12, 5000), NaN onde a derivação não foi impressa
     probs: np.ndarray | None = None  # (71,), na ordem de Classifier.labels, para avaliação; fica fora do JSON do servidor
@@ -78,4 +79,5 @@ class Analyzer:
 
         probs = self.model.predict(d.signal_mv)
         top = [{"label": lbl, "prob": round(p, 3)} for lbl, p in self.model.top(probs, self.top_k)]
-        return Result("ok", top=top, probs=probs, **base)
+        scores = [{"code": self.model.labels[i], "prob": round(float(probs[i]), 3)} for i in np.argsort(probs)[::-1]]
+        return Result("ok", top=top, scores=scores, probs=probs, **base)

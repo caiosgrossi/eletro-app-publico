@@ -44,4 +44,10 @@ O app só aceita HTTP em endereços locais (`NSAllowsLocalNetworking`); fora da 
   no aparelho; no simulador use "Escolher da galeria".
 - `APIClient.swift`: chamadas ao servidor e preparo da imagem (JPEG 0,9, orientação corrigida, lado maior ≤ 4032 px).
 - `Models.swift`: espelho do `Result` do `pipeline/analyze.py` e textos de rejeição.
-- `ResultView.swift`, `SettingsView.swift`: telas de resultado e ajustes.
+- `ResultView.swift`: resultado com anéis (probabilidade crua do modelo) e lista dos 71 rótulos SCP com busca.
+- `RotuloView.swift`: detalhe de um rótulo: o que é, onde aparece e exemplo de livro-texto ampliável.
+- `Anel.swift`: anel de probabilidade e linhas reaproveitadas nas telas.
+- `Aneis.swift`: quais códigos viram anéis na tela de resultado (provisório) e formato da porcentagem.
+- `Rotulos.swift`: catálogo dos 71 códigos SCP com nome em português e inglês, sigla, resumo e exemplo.
+- `SettingsView.swift`: servidor, idioma dos rótulos e créditos.
+- `Assets.xcassets`: exemplos de ECG do LITFL, um por código (licença à parte, veja [EXEMPLOS-LITFL.md](EXEMPLOS-LITFL.md)).

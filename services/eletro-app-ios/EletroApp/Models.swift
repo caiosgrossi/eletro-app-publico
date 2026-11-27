@@ -7,6 +7,11 @@ struct AnalysisResult: Decodable {
         let prob: Double
     }
 
+    struct Score: Decodable, Hashable {
+        let code: String  // código SCP
+        let prob: Double
+    }
+
     let status: String
     let reason: String?
     let detail: String?
@@ -14,9 +19,12 @@ struct AnalysisResult: Decodable {
     let layoutCost: Double?
     let coverage: [String: Double]
     let top: [Finding]
+    let scores: [Score]?  // os 71 códigos; ausente em servidores antigos
     let disclaimer: String
 
     var isOK: Bool { status == "ok" }
+
+    func prob(_ codigo: String) -> Double? { scores?.first { $0.code == codigo }?.prob }
 }
 
 struct Health: Decodable {

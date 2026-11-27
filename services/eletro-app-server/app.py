@@ -79,14 +79,28 @@ def _mock_result(reason: str | None) -> dict:
         "layout": "standard_3x4_with_r1", "layout_cost": 0.243,
         "coverage": {lead: 1.0 if lead == "II" else 0.25 for lead in leads},
         "top": [],
+        "scores": [],
         "versions": {"pipeline": "mock", "digitizer": "mock", "classifier": "mock"},
         "signal_mv": None,
     }
     if reason:
         return {**base, "status": "rejected", "reason": reason,
                 **({"layout": "Unknown layout"} if reason == "unknown_layout" else {})}
-    top = [("atrial fibrillation", 0.998), ("anteroseptal myocardial infarction", 0.789), ("abnormal QRS", 0.753),
-           ("non-specific ST depression", 0.53), ("low amplitude T-waves", 0.401),
-           ("lateral myocardial infarction", 0.382), ("non-diagnostic T abnormalities", 0.362),
-           ("digitalis-effect", 0.361)]
-    return {**base, "top": [{"label": lbl, "prob": p} for lbl, p in top]}
+    top = [("atrial fibrillation", 0.997), ("anteroseptal myocardial infarction", 0.48),
+           ("non-specific ST depression", 0.42), ("non-specific ST changes", 0.404),
+           ("left ventricular hypertrophy", 0.399), ("non-specific ischemic", 0.396),
+           ("non-diagnostic T abnormalities", 0.354), ("abnormal QRS", 0.344)]
+    scores = {
+        "AFIB": 0.997, "ASMI": 0.48, "STD_": 0.42, "NST_": 0.404, "LVH": 0.399, "ISC_": 0.396, "NDT": 0.354,
+        "ABQRS": 0.344, "LOWT": 0.294, "DIG": 0.213, "PVC": 0.201, "ISCAL": 0.159, "IMI": 0.149, "IRBBB": 0.077,
+        "VCLVH": 0.071, "ISCIL": 0.056, "IVCD": 0.056, "INVT": 0.055, "LMI": 0.049, "ISCIN": 0.045, "AMI": 0.042,
+        "NT_": 0.038, "QWAVE": 0.03, "ISCLA": 0.028, "SVTAC": 0.021, "ISCAS": 0.019, "AFLT": 0.016, "EL": 0.011,
+        "LVOLT": 0.01, "PSVT": 0.009, "SR": 0.008, "PAC": 0.008, "1AVB": 0.008, "NORM": 0.007, "ANEUR": 0.007,
+        "PACE": 0.007, "ALMI": 0.006, "LAFB": 0.006, "SVARR": 0.006, "INJAL": 0.005, "LNGQT": 0.005, "LPFB": 0.004,
+        "ILBBB": 0.004, "ILMI": 0.004, "CRBBB": 0.003, "ISCAN": 0.003, "STACH": 0.003, "INJAS": 0.002, "LPR": 0.002,
+        "IPMI": 0.002, "SARRH": 0.002, "TAB_": 0.002, "2AVB": 0.001, "3AVB": 0.001, "LAO/LAE": 0.001, "BIGU": 0.001,
+        "STE_": 0.001, "WPW": 0.001, "IPLMI": 0.001, "PMI": 0.001, "PRC(S)": 0.001, "HVOLT": 0.0, "SBRAD": 0.0,
+        "INJIN": 0.0, "TRIGU": 0.0, "INJLA": 0.0, "CLBBB": 0.0, "SEHYP": 0.0, "RVH": 0.0, "RAO/RAE": 0.0, "INJIL": 0.0,
+    }
+    return {**base, "top": [{"label": lbl, "prob": p} for lbl, p in top],
+            "scores": [{"code": c, "prob": p} for c, p in scores.items()]}
