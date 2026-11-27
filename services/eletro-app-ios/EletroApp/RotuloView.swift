@@ -1,14 +1,11 @@
 import SwiftUI
-
-extension Exemplo: Identifiable {
-    var id: String { asset }
-}
+import UIKit
 
 struct RotuloView: View {
     let codigo: String
     let prob: Double?
     @AppStorage("rotulosEmPortugues") private var emPortugues = true
-    @State private var ampliado: Exemplo?
+    @State private var ampliada: Figura?
 
     var body: some View {
         if let rotulo = Catalogo.porCodigo[codigo] {
@@ -45,84 +42,168 @@ struct RotuloView: View {
                 LabeledContent("Tipo", value: rotulo.classe.map { "\(rotulo.tipo.titulo) · \($0.titulo)" }
                     ?? rotulo.tipo.titulo)
             }
-            if let exemplo = rotulo.exemplo {
-                Section {
-                    Button { ampliado = exemplo } label: {
-                        Image(exemplo.asset)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(alignment: .bottomTrailing) {
-                                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                    .font(.footnote.weight(.semibold))
-                                    .padding(8)
-                                    .background(.ultraThinMaterial, in: Circle())
-                                    .padding(6)
-                            }
+            ForEach([Figura.Secao.comoReconhecer, .exemplos], id: \.self) { secao in
+                let figuras = rotulo.figuras.filter { $0.secao == secao }
+                if !figuras.isEmpty {
+                    Section(secao.rawValue) {
+                        ForEach(figuras) { figura in
+                            FiguraView(figura: figura) { ampliada = figura }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Ampliar exemplo")
-                    Link(destination: exemplo.pagina) {
-                        Label("Imagem: LITFL, CC BY-NC-SA 4.0", systemImage: "arrow.up.right.square")
-                    }
-                    .font(.footnote)
-                } header: {
-                    Text("Exemplo de referência")
-                } footer: {
-                    Text(exemplo.aproximado
-                        ? "Exemplo de livro-texto de um padrão relacionado. Não é o seu ECG."
-                        : "Exemplo de livro-texto. Não é o seu ECG.")
                 }
-            } else {
-                Section("Exemplo de referência") {
+            }
+            if rotulo.figuras.isEmpty {
+                Section("Exemplos") {
                     Text("Ainda não temos um exemplo de livro-texto para este rótulo.")
                         .foregroundStyle(.secondary)
+                }
+            } else {
+                Section {
+                    ForEach(Array(Set(rotulo.figuras.map(\.pagina))).sorted { $0.absoluteString < $1.absoluteString },
+                            id: \.self) { pagina in
+                        Link(destination: pagina) {
+                            Label(pagina.lastPathComponent, systemImage: "arrow.up.right.square")
+                        }
+                        .font(.footnote)
+                    }
+                } header: {
+                    Text("Fonte")
+                } footer: {
+                    Text((rotulo.exemplosAproximados ? "Os exemplos mostram padrões relacionados, não exatamente "
+                        + "este rótulo. " : "") + "Imagens de livro-texto do LITFL (CC BY-NC-SA 4.0); nenhuma "
+                        + "delas é o seu ECG.")
                 }
             }
         }
         .navigationTitle(rotulo.nomeCurto(emPortugues: emPortugues))
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(item: $ampliado) { exemplo in
-            ImagemAmpliada(asset: exemplo.asset, titulo: rotulo.nome(emPortugues: emPortugues))
+        .fullScreenCover(item: $ampliada) { figura in
+            ImagemAmpliada(figura: figura)
         }
     }
 }
 
-/// Exemplo em tela cheia: pinça para ampliar, toque duplo alterna entre 1× e 2,5×.
+/// Figura na largura da linha, sem ampliar mais que 2× (várias imagens do LITFL são pequenas e ficariam borradas).
+struct FiguraView: View {
+    let figura: Figura
+    let ampliar: () -> Void
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let imagem = UIImage(named: figura.asset) {
+                Button(action: ampliar) {
+                    Image(uiImage: imagem)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: imagem.size.width * imagem.scale / displayScale * 2)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .font(.footnote.weight(.semibold))
+                                .padding(8)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .padding(6)
+                        }
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Ampliar: \(figura.legenda)")
+            }
+            Text(figura.legenda)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+/// Tela cheia com o zoom do UIScrollView: pinça centrada nos dedos e toque duplo para ampliar onde tocou.
 struct ImagemAmpliada: View {
-    let asset: String
-    let titulo: String
+    let figura: Figura
     @Environment(\.dismiss) private var dismiss
-    @State private var escala: CGFloat = 1
-    @State private var escalaBase: CGFloat = 1
 
     var body: some View {
         NavigationStack {
-            GeometryReader { geo in
-                ScrollView([.horizontal, .vertical]) {
-                    Image(asset)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: geo.size.width * escala)
-                        .frame(minHeight: geo.size.height)
+            VStack(spacing: 0) {
+                if let imagem = UIImage(named: figura.asset) {
+                    ImagemZoomavel(imagem: imagem)
                 }
-                .gesture(
-                    MagnifyGesture()
-                        .onChanged { escala = min(max(escalaBase * $0.magnification, 1), 5) }
-                        .onEnded { _ in escalaBase = escala }
-                )
-                .onTapGesture(count: 2) {
-                    withAnimation {
-                        escala = escala > 1 ? 1 : 2.5
-                        escalaBase = escala
-                    }
-                }
+                Text(figura.legenda)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
             }
-            .navigationTitle(titulo)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("OK") { dismiss() } }
             }
+        }
+    }
+}
+
+struct ImagemZoomavel: UIViewRepresentable {
+    let imagem: UIImage
+
+    func makeUIView(context: Context) -> ScrollDeZoom { ScrollDeZoom(imagem: imagem) }
+    func updateUIView(_ view: ScrollDeZoom, context: Context) {}
+}
+
+final class ScrollDeZoom: UIScrollView, UIScrollViewDelegate {
+    private let imagemView: UIImageView
+    private var tamanhoAnterior = CGSize.zero
+
+    init(imagem: UIImage) {
+        imagemView = UIImageView(image: imagem)
+        super.init(frame: .zero)
+        delegate = self
+        minimumZoomScale = 1
+        maximumZoomScale = 6
+        showsHorizontalScrollIndicator = false
+        showsVerticalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
+        imagemView.contentMode = .scaleAspectFit
+        addSubview(imagemView)
+        let toque = UITapGestureRecognizer(target: self, action: #selector(toqueDuplo(_:)))
+        toque.numberOfTapsRequired = 2
+        addGestureRecognizer(toque)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) não é usado") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // reencaixa só quando a área muda; durante o zoom o UIScrollView cuida do tamanho
+        if bounds.size != tamanhoAnterior, let imagem = imagemView.image, imagem.size.width > 0, bounds.width > 0 {
+            tamanhoAnterior = bounds.size
+            zoomScale = 1
+            let escala = min(bounds.width / imagem.size.width, bounds.height / imagem.size.height)
+            imagemView.frame = CGRect(x: 0, y: 0, width: imagem.size.width * escala, height: imagem.size.height * escala)
+            contentSize = imagemView.frame.size
+        }
+        centralizar()
+    }
+
+    private func centralizar() {
+        let dx = max((bounds.width - contentSize.width) / 2, 0)
+        let dy = max((bounds.height - contentSize.height) / 2, 0)
+        contentInset = UIEdgeInsets(top: dy, left: dx, bottom: dy, right: dx)
+    }
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { imagemView }
+
+    func scrollViewDidZoom(_ scrollView: UIScrollView) { centralizar() }
+
+    @objc private func toqueDuplo(_ gesto: UITapGestureRecognizer) {
+        if zoomScale > minimumZoomScale {
+            setZoomScale(minimumZoomScale, animated: true)
+        } else {
+            let ponto = gesto.location(in: imagemView)
+            let largura = bounds.width / 3, altura = bounds.height / 3
+            zoom(to: CGRect(x: ponto.x - largura / 2, y: ponto.y - altura / 2, width: largura, height: altura),
+                 animated: true)
         }
     }
 }

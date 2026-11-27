@@ -1,84 +1,133 @@
 # Exemplos de ECG do LITFL
 
-As imagens em `EletroApp/Assets.xcassets/exemplo_*.imageset` vêm da ECG Library do Life in the Fast Lane
+As imagens `litfl-*` em `EletroApp/Assets.xcassets` vêm da ECG Library do Life in the Fast Lane
 (https://litfl.com/ecg-library/), sob a licença CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/),
-e não da licença MIT do resto do repositório. Foram recortadas nas bordas e reduzidas para 1600 px de largura.
-O app mostra o crédito e o link da página de origem junto de cada imagem.
+e não da licença MIT do resto do repositório. Foram recortadas nas bordas e reduzidas para até 1600 px de largura.
+O app mostra o crédito e o link da página de origem junto das imagens de cada rótulo.
 
-A escolha de qual imagem ilustra cada código SCP é nossa e ainda precisa de revisão clínica. "Aproximado" quer dizer
-que a imagem mostra um padrão relacionado, não exatamente o do código.
+A escolha das imagens de cada código SCP e as legendas em português são nossas e ainda precisam de revisão clínica.
 
-| Código | Correspondência | Página de origem | Imagem original |
-|---|---|---|---|
-| `NDT` | genérico | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Dynamic-T-wave-flattening-due-to-anterior-ischaemia.jpg |
-| `NST_` | genérico | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complex-ST-Morphology-1.jpg |
-| `DIG` | exato | https://litfl.com/digoxin-effect-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Digoxin-effect-1.jpg |
-| `LNGQT` | exato | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Congenital-Long-QT-Syndrome-ECG-LQTS-2.jpg |
-| `NORM` | aproximado | https://litfl.com/normal-sinus-rhythm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Normal-sinus-rhythm-strip.jpg |
-| `IMI` | exato | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Q-waves-with-old-inferior-AMI.jpg |
-| `ASMI` | aproximado | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Anterior-T-wave-inversion-with-Q-waves.jpg |
-| `LVH` | exato | https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Left-ventricular-hypertrophy-LVH-2.jpg |
-| `LAFB` | exato | https://litfl.com/left-anterior-fascicular-block-lafb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-Anterior-Fascicular-Block-LAFB.jpg |
-| `ISC_` | exato | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Ischaemia1-2.jpg |
-| `IRBBB` | aproximado | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Incomplete-RBBB-Normal-Pediatric-2-year-old.jpg |
-| `1AVB` | exato | https://litfl.com/first-degree-heart-block-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-1st-degree-AV-block-2.jpg |
-| `IVCD` | aproximado | https://litfl.com/qrs-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Strip-QRS-narrow-and-wide.jpg |
-| `ISCAL` | aproximado | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Dynamic-T-wave-flattening-due-to-anterior-ischaemia.jpg |
-| `CRBBB` | exato | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-Bundle-Branch-Block-RBBB-3.jpg |
-| `CLBBB` | exato | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-bundle-branch-block-LBBB-4.jpg |
-| `ILMI` | aproximado | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Inferolateral-STEMI-proximal-circumflex-artery-occlusion.jpg |
-| `LAO/LAE` | exato | https://litfl.com/left-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-strip-bifid-P-wave-p-mitrale.jpg |
-| `AMI` | exato | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Anterior-Q-waves-recent-MI.jpg |
-| `ALMI` | aproximado | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Anterolateral-STEMI-1.jpg |
-| `ISCIN` | exato | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-T-wave-inversion-due-to-acute-ischaemia.jpg |
-| `INJAS` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
-| `LMI` | exato | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Completed-high-lateral-AMI.jpg |
-| `ISCIL` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Ischaemia1-2.jpg |
-| `LPFB` | exato | https://litfl.com/left-posterior-fascicular-block-lpfb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-Posterior-Fascicular-Block-LPFB.jpg |
-| `ISCAS` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Wellens-Pattern-B-Type-2-T-wave-2.jpg |
-| `INJAL` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
-| `ISCLA` | exato | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/lateral-wall-ischemia-I-avl1-590x187.jpg |
-| `RVH` | exato | https://litfl.com/right-ventricular-hypertrophy-rvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-ventroicular-hypertrophy-RVH-2.jpg |
-| `ANEUR` | exato | https://litfl.com/left-ventricular-aneursym-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Ventricular-Aneurysm.jpg |
-| `RAO/RAE` | exato | https://litfl.com/right-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Peaked-P-waves-P-pulmonale-RAH.jpg |
-| `EL` | aproximado | https://litfl.com/hyperkalaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Hyperkalaemia-peaked-T-waves-serum-potassium-7.0.jpg |
-| `WPW` | exato | https://litfl.com/pre-excitation-syndromes-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Type-A-WPW-ECG-3.jpg |
-| `ILBBB` | exato | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Incomplete-LBBB-1.jpg |
-| `IPLMI` | exato | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-inferoposterolateral.jpg |
-| `ISCAN` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Wellens-Pattern-A-Type-1-T-wave.jpg |
-| `IPMI` | aproximado | https://litfl.com/posterior-myocardial-infarction-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Posterior-AMI-2.jpg |
-| `SEHYP` | exato | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/HCM-asymmetrical-septal-hypertrophy-ECG.jpg |
-| `INJIN` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
-| `INJLA` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
-| `PMI` | exato | https://litfl.com/posterior-myocardial-infarction-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-posterior-infarction-in-V2.jpg |
-| `3AVB` | exato | https://litfl.com/av-block-3rd-degree-complete-heart-block/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complete-heart-block-CHB.jpg |
-| `INJIL` | aproximado | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
-| `2AVB` | exato | https://litfl.com/second-degree-atrioventricular-block/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Wenckebach-Phenomenon.jpg |
-| `ABQRS` | genérico | https://litfl.com/qrs-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Strip-QRS-narrow-and-wide.jpg |
-| `PVC` | exato | https://litfl.com/premature-ventricular-complex-pvc-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Premature-Ventricular-Complex-PVC-Bigeminy.jpg |
-| `STD_` | exato | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
-| `VCLVH` | exato | https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/LVH-V1-V5-diagram.png |
-| `QWAVE` | exato | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Q-waves-with-old-inferior-AMI.jpg |
-| `LOWT` | aproximado | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/T-wave-flattening-in-hypokalaemia.jpg |
-| `NT_` | genérico | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Dynamic-T-wave-flattening-due-to-anterior-ischaemia.jpg |
-| `PAC` | exato | https://litfl.com/premature-atrial-complex-pac/ | https://litfl.com/wp-content/uploads/2018/08/Premature-Atrial-Complex-PAC-2.jpg |
-| `LPR` | exato | https://litfl.com/first-degree-heart-block-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Rhythm-strip-PR-interval-prolonged-1st-degree-AV-block.jpg |
-| `INVT` | exato | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-T-wave-inversion-due-to-acute-ischaemia.jpg |
-| `LVOLT` | aproximado | https://litfl.com/low-qrs-voltage-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Pulmonary-disease-pattern-COPD-ECG-2.jpg |
-| `HVOLT` | aproximado | https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Left-ventricular-hypertrophy-LVH-2.jpg |
-| `TAB_` | genérico | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Dynamic-T-wave-flattening-due-to-anterior-ischaemia.jpg |
-| `STE_` | exato | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complex-ST-segment-elevation.jpg |
-| `PRC(S)` | aproximado | https://litfl.com/premature-atrial-complex-pac/ | https://litfl.com/wp-content/uploads/2018/08/Premature-Atrial-Complex-PAC-1.jpg |
-| `SR` | exato | https://litfl.com/normal-sinus-rhythm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Normal-sinus-rhythm-strip.jpg |
-| `AFIB` | exato | https://litfl.com/atrial-fibrillation-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Atrial-Fibrillation-3.jpg |
-| `STACH` | aproximado | https://litfl.com/sinus-tachycardia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Camel-hump-hidden-p-waves.jpg |
-| `SARRH` | exato | https://litfl.com/sinus-arrhythmia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Sinus-arrhythmia-12-lead.jpg |
-| `SBRAD` | exato | https://litfl.com/sinus-bradycardia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Sin-us-bradycardia.jpg |
-| `PACE` | exato | https://litfl.com/pacemaker-rhythms-normal-patterns/ | https://litfl.com/wp-content/uploads/2018/08/AV-sequential-pacing-2-2.jpg |
-| `SVARR` | aproximado | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Supraventricular-tachycardia-SVT-Rhythm-Strip.jpg |
-| `BIGU` | exato | https://litfl.com/premature-ventricular-complex-pvc-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Premature-Ventricular-Complex-PVC-Bigeminy.jpg |
-| `AFLT` | exato | https://litfl.com/qrs-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Strip-Atrial-flutter.jpg |
-| `SVTAC` | exato | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Slow-Fast-2-2.jpg |
-| `PSVT` | exato | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Supraventricular-tachycardia-SVT-Rhythm-Strip.jpg |
-
-Sem exemplo: `TRIGU` (o LITFL não tem um caso de trigeminismo).
+| Asset | Página de origem | Imagem original |
+|---|---|---|
+| `litfl-3rd-degree-heart-block` | https://litfl.com/av-block-3rd-degree-complete-heart-block/ | https://litfl.com/wp-content/uploads/2018/08/3rd-degree-heart-block.jpg |
+| `litfl-A-V-pacing-spikes` | https://litfl.com/pacemaker-rhythms-normal-patterns/ | https://litfl.com/wp-content/uploads/2018/08/A-V-pacing-spikes.jpg |
+| `litfl-AV-sequential-pacing-2-2` | https://litfl.com/pacemaker-rhythms-normal-patterns/ | https://litfl.com/wp-content/uploads/2018/08/AV-sequential-pacing-2-2.jpg |
+| `litfl-AVNRT-resolves-with-adenosine-3` | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/AVNRT-resolves-with-adenosine-3.jpg |
+| `litfl-Anterior-Q-waves-recent-MI` | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Anterior-Q-waves-recent-MI.jpg |
+| `litfl-Anterior-T-wave-inversion-with-Q-waves` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Anterior-T-wave-inversion-with-Q-waves.jpg |
+| `litfl-Appropriate-discordance-paced-rhythm1-2` | https://litfl.com/pacemaker-rhythms-normal-patterns/ | https://litfl.com/wp-content/uploads/2018/08/Appropriate-discordance-paced-rhythm1-2.jpg |
+| `litfl-Biphasic-T-waves-due-to-ischaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Biphasic-T-waves-due-to-ischaemia.jpg |
+| `litfl-Congenital-Long-QT-Syndrome-ECG-LQTS-2` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Congenital-Long-QT-Syndrome-ECG-LQTS-2.jpg |
+| `litfl-Digoxin-effect-1` | https://litfl.com/digoxin-effect-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Digoxin-effect-1.jpg |
+| `litfl-Digoxin-effect-Atrial-Fibrillation-2` | https://litfl.com/digoxin-effect-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Digoxin-effect-Atrial-Fibrillation-2.jpg |
+| `litfl-Dynamic-T-wave-flattening-due-to-anterior-ischaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Dynamic-T-wave-flattening-due-to-anterior-ischaemia.jpg |
+| `litfl-ECG-1st-degree-AV-block-2` | https://litfl.com/first-degree-heart-block-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-1st-degree-AV-block-2.jpg |
+| `litfl-ECG-AMI-anteroseptal-Prolonged-Qtc` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-AMI-anteroseptal-Prolonged-Qtc.jpg |
+| `litfl-ECG-Anterolateral-STEMI-1` | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Anterolateral-STEMI-1.jpg |
+| `litfl-ECG-Anterolateral-STEMI-Hyperacute` | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Anterolateral-STEMI-Hyperacute.jpg |
+| `litfl-ECG-Atrial-Fibrillation-3` | https://litfl.com/atrial-fibrillation-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Atrial-Fibrillation-3.jpg |
+| `litfl-ECG-BER-vs-pericarditis-2` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-BER-vs-pericarditis-2.jpg |
+| `litfl-ECG-Camel-hump-hidden-p-waves` | https://litfl.com/sinus-tachycardia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Camel-hump-hidden-p-waves.jpg |
+| `litfl-ECG-Complete-heart-block-CHB` | https://litfl.com/av-block-3rd-degree-complete-heart-block/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complete-heart-block-CHB.jpg |
+| `litfl-ECG-Completed-high-lateral-AMI` | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Completed-high-lateral-AMI.jpg |
+| `litfl-ECG-Complex-ST-Morphology-1` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complex-ST-Morphology-1.jpg |
+| `litfl-ECG-Complex-ST-segment-elevation` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complex-ST-segment-elevation.jpg |
+| `litfl-ECG-Complex-ST-segment-elevation-in-pericarditis-BER-LBBB` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Complex-ST-segment-elevation-in-pericarditis-BER-LBBB.png |
+| `litfl-ECG-Hyperkalaemia-peaked-T-waves-serum-potassium-7-0` | https://litfl.com/hyperkalaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Hyperkalaemia-peaked-T-waves-serum-potassium-7.0.jpg |
+| `litfl-ECG-Incomplete-LBBB-1` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Incomplete-LBBB-1.jpg |
+| `litfl-ECG-Incomplete-RBBB-Normal-Pediatric-2-year-old` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Incomplete-RBBB-Normal-Pediatric-2-year-old.jpg |
+| `litfl-ECG-Inferior-AMI-STEMI-3` | https://litfl.com/inferior-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Inferior-AMI-STEMI-3.jpg |
+| `litfl-ECG-Inferolateral-STEMI-proximal-circumflex-artery-occlusion` | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Inferolateral-STEMI-proximal-circumflex-artery-occlusion.jpg |
+| `litfl-ECG-LBBB-AF-3` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2021/01/ECG-LBBB-AF-3.jpg |
+| `litfl-ECG-LBBB-changes-in-precordial-leads` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-LBBB-changes-in-precordial-leads.png |
+| `litfl-ECG-LV-Strain-V6` | https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-LV-Strain-V6.jpg |
+| `litfl-ECG-Lateral-STEMI-1st-diagonal` | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Lateral-STEMI-1st-diagonal.jpg |
+| `litfl-ECG-Left-ventricular-hypertrophy-LVH-2` | https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Left-ventricular-hypertrophy-LVH-2.jpg |
+| `litfl-ECG-Normal-sinus-rhythm-strip` | https://litfl.com/normal-sinus-rhythm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Normal-sinus-rhythm-strip.jpg |
+| `litfl-ECG-Peaked-P-waves-P-pulmonale-RAH` | https://litfl.com/right-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Peaked-P-waves-P-pulmonale-RAH.jpg |
+| `litfl-ECG-Peaked-T-waves-hyperkalemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Peaked-T-waves-hyperkalemia.jpg |
+| `litfl-ECG-Pericarditis-ST-changes` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Pericarditis-ST-changes.jpg |
+| `litfl-ECG-Posterior-AMI-1b-V789` | https://litfl.com/posterior-myocardial-infarction-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Posterior-AMI-1b-V789.jpg |
+| `litfl-ECG-Posterior-AMI-2` | https://litfl.com/posterior-myocardial-infarction-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Posterior-AMI-2.jpg |
+| `litfl-ECG-Posterior-AMI-flip-image-V2` | https://litfl.com/posterior-myocardial-infarction-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Posterior-AMI-flip-image-V2.jpg |
+| `litfl-ECG-Premature-Ventricular-Complex-PVC-Bigeminy` | https://litfl.com/premature-ventricular-complex-pvc-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Premature-Ventricular-Complex-PVC-Bigeminy.jpg |
+| `litfl-ECG-Recent-inferolateral-STEMI` | https://litfl.com/inferior-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Recent-inferolateral-STEMI.jpg |
+| `litfl-ECG-Rhythm-strip-PR-interval-prolonged-1st-degree-AV-block` | https://litfl.com/first-degree-heart-block-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Rhythm-strip-PR-interval-prolonged-1st-degree-AV-block.jpg |
+| `litfl-ECG-Rhythm-strip-PR-interval-prolonged-extreme-1st-degree-AV-block` | https://litfl.com/first-degree-heart-block-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Rhythm-strip-PR-interval-prolonged-extreme-1st-degree-AV-block.jpg |
+| `litfl-ECG-Right-Bundle-Branch-Block-RBBB-3` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-Bundle-Branch-Block-RBBB-3.jpg |
+| `litfl-ECG-Right-Bundle-Branch-Block-RBBB-Lead-I-wide-S` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-Bundle-Branch-Block-RBBB-Lead-I-wide-S.jpg |
+| `litfl-ECG-Right-Bundle-Branch-Block-RBBB-T-wave-inversion` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-Bundle-Branch-Block-RBBB-T-wave-inversion.jpg |
+| `litfl-ECG-Right-Bundle-Branch-Block-RBBB-V1-RSR-Complex` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-Bundle-Branch-Block-RBBB-V1-RSR-Complex.jpg |
+| `litfl-ECG-Right-ventroicular-hypertrophy-RVH-2` | https://litfl.com/right-ventricular-hypertrophy-rvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Right-ventroicular-hypertrophy-RVH-2.jpg |
+| `litfl-ECG-Sin-us-bradycardia` | https://litfl.com/sinus-bradycardia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Sin-us-bradycardia.jpg |
+| `litfl-ECG-Sinus-arrhythmia-12-lead` | https://litfl.com/sinus-arrhythmia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Sinus-arrhythmia-12-lead.jpg |
+| `litfl-ECG-Strip-Atrial-flutter` | https://litfl.com/qrs-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Strip-Atrial-flutter.jpg |
+| `litfl-ECG-Strip-II-CHB-Complete-heart-block` | https://litfl.com/av-block-3rd-degree-complete-heart-block/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Strip-II-CHB-Complete-heart-block.jpg |
+| `litfl-ECG-Strip-QRS-narrow-and-wide` | https://litfl.com/qrs-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Strip-QRS-narrow-and-wide.jpg |
+| `litfl-ECG-Ventricular-Aneurysm` | https://litfl.com/left-ventricular-aneursym-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Ventricular-Aneurysm.jpg |
+| `litfl-ECG-Wenckebach-Phenomenon` | https://litfl.com/second-degree-atrioventricular-block/ | https://litfl.com/wp-content/uploads/2018/08/ECG-Wenckebach-Phenomenon.jpg |
+| `litfl-ECG-inferoposterolateral` | https://litfl.com/lateral-stemi-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-inferoposterolateral.jpg |
+| `litfl-ECG-left-main-coronary-artery-occlusion-LMCA` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-left-main-coronary-artery-occlusion-LMCA.jpg |
+| `litfl-ECG-massive-pericardial-effusion` | https://litfl.com/low-qrs-voltage-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG_massive_pericardial_effusion.jpg |
+| `litfl-ECG-posterior-infarction-in-V2` | https://litfl.com/posterior-myocardial-infarction-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-posterior-infarction-in-V2.jpg |
+| `litfl-ECG-strip-bifid-P-wave-p-mitrale` | https://litfl.com/left-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECG-strip-bifid-P-wave-p-mitrale.jpg |
+| `litfl-ECGH-RVH-Right-ventricular-hypertropy-RV-Strain` | https://litfl.com/right-ventricular-hypertrophy-rvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ECGH-RVH-Right-ventricular-hypertropy-RV-Strain.jpg |
+| `litfl-HCM-ECG` | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2021/04/HCM-ECG.png |
+| `litfl-HCM-asymmetrical-septal-hypertrophy-ECG` | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/HCM-asymmetrical-septal-hypertrophy-ECG.jpg |
+| `litfl-HCM-pattern-with-asymmetrical-septal-hypertrophy` | https://litfl.com/hypertrophic-cardiomyopathy-hcm-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/HCM-pattern-with-asymmetrical-septal-hypertrophy.jpg |
+| `litfl-Hidden-P-waves-in-sinus-tachycardia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Hidden-P-waves-in-sinus-tachycardia.jpg |
+| `litfl-Hypocalcaemia-peolonged-QTc` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Hypocalcaemia-peolonged-QTc.jpg |
+| `litfl-Hypokalaemia-QTc-500-potassium-1-9` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Hypokalaemia-QTc-500-potassium-1.9.jpg |
+| `litfl-Inferior-Left-Ventricular-Aneurysm-2` | https://litfl.com/left-ventricular-aneursym-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-Left-Ventricular-Aneurysm-2.jpg |
+| `litfl-Inferior-T-wave-inversion-due-to-acute-ischaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-T-wave-inversion-due-to-acute-ischaemia.jpg |
+| `litfl-Inferior-T-wave-inversion-with-Q-waves` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Inferior-T-wave-inversion-with-Q-waves.jpg |
+| `litfl-Ischaemia1-2` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Ischaemia1-2.jpg |
+| `litfl-LBBB-QRS-morphology-M-shaped` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2021/01/LBBB-QRS-morphology-M-shaped.png |
+| `litfl-LMCA-2` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/LMCA-2.jpg |
+| `litfl-LVH-V1-V5-diagram` | https://litfl.com/left-ventricular-hypertrophy-lvh-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/LVH-V1-V5-diagram.png |
+| `litfl-Lateral-Q-waves-with-STEMI` | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Lateral-Q-waves-with-STEMI.jpg |
+| `litfl-Lateral-TWI-2` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Lateral-TWI-2.jpg |
+| `litfl-Left-Anterior-Fascicular-Block-LAFB` | https://litfl.com/left-anterior-fascicular-block-lafb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-Anterior-Fascicular-Block-LAFB.jpg |
+| `litfl-Left-Anterior-Fascicular-Block-LAFB-overview-1` | https://litfl.com/left-anterior-fascicular-block-lafb-ecg-library/ | https://litfl.com/wp-content/uploads/2020/08/Left-Anterior-Fascicular-Block-LAFB-overview-1.png |
+| `litfl-Left-Bundle-Branch-Block-LBBB-ECG-Strip-LITFL` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2021/01/Left-Bundle-Branch-Block-LBBB-ECG-Strip-LITFL.png |
+| `litfl-Left-Posterior-Fascicular-Block-LPFB` | https://litfl.com/left-posterior-fascicular-block-lpfb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-Posterior-Fascicular-Block-LPFB.jpg |
+| `litfl-Left-Posterior-Fascicular-Block-LPFB-Right-axis-deviation` | https://litfl.com/left-posterior-fascicular-block-lpfb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-Posterior-Fascicular-Block-LPFB-Right-axis-deviation.png |
+| `litfl-Left-Posterior-Fascicular-Block-LPFB-lqR-rS-complexes` | https://litfl.com/left-posterior-fascicular-block-lpfb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-Posterior-Fascicular-Block-LPFB-lqR-rS-complexes.png |
+| `litfl-Left-Posterior-Fascicular-Block-LPFB-overview-1` | https://litfl.com/left-posterior-fascicular-block-lpfb-ecg-library/ | https://litfl.com/wp-content/uploads/2020/08/Left-Posterior-Fascicular-Block-LPFB-overview-1.png |
+| `litfl-Left-bundle-branch-block-LBBB-4` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-bundle-branch-block-LBBB-4.jpg |
+| `litfl-Left-ventricular-hypertrophy-with-T-wave-inversion` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Left-ventricular-hypertrophy-with-T-wave-inversion.jpg |
+| `litfl-Mobitz-Type-II` | https://litfl.com/second-degree-atrioventricular-block/ | https://litfl.com/wp-content/uploads/2018/10/Mobitz-Type-II.jpg |
+| `litfl-Normal-Q-wave-in-V6` | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Normal-Q-wave-in-V6.jpg |
+| `litfl-P-pulmonale-Right-atrial-hypertrophy-in-V1-V2` | https://litfl.com/right-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/P-pulmonale-Right-atrial-hypertrophy-in-V1-V2.jpg |
+| `litfl-P-wave-morphology-LAE-Wagner-2007` | https://litfl.com/left-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/P-wave-morphology-LAE-Wagner-2007.png |
+| `litfl-P-wave-morphology-RAE-Wagner-2007` | https://litfl.com/right-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/P-wave-morphology-RAE-Wagner-2007.png |
+| `litfl-P-wave-terminal-portion` | https://litfl.com/left-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/P-wave-terminal-portion.jpg |
+| `litfl-P-waves-with-terminal-portion-1mm-deep-in-V1` | https://litfl.com/left-atrial-enlargement-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/P-waves-with-terminal-portion-1mm-deep-in-V1.jpg |
+| `litfl-Premature-Atrial-Complex-PAC-1` | https://litfl.com/premature-atrial-complex-pac/ | https://litfl.com/wp-content/uploads/2018/08/Premature-Atrial-Complex-PAC-1.jpg |
+| `litfl-Premature-Atrial-Complex-PAC-2` | https://litfl.com/premature-atrial-complex-pac/ | https://litfl.com/wp-content/uploads/2018/08/Premature-Atrial-Complex-PAC-2.jpg |
+| `litfl-Prominent-U-waves-due-to-severe-hypokalaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Prominent-U-waves-due-to-severe-hypokalaemia.jpg |
+| `litfl-Pulmonary-disease-pattern-COPD-ECG-2` | https://litfl.com/low-qrs-voltage-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Pulmonary-disease-pattern-COPD-ECG-2.jpg |
+| `litfl-Q-waves-with-old-inferior-AMI` | https://litfl.com/q-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Q-waves-with-old-inferior-AMI.jpg |
+| `litfl-QT-interval-with-u-waves-maximum-T-wave-slope-intersection` | https://litfl.com/qt-interval-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/QT-interval-with-u-waves-maximum-T-wave-slope-intersection.png |
+| `litfl-Rhythm-Strip-LITFL-Atrial-Fibrillation` | https://litfl.com/atrial-fibrillation-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Rhythm-Strip-LITFL-Atrial-Fibrillation.jpg |
+| `litfl-Right-Bundle-Branch-Block-RBBB-ECG-Strip-LITFL` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Right-Bundle-Branch-Block-RBBB-ECG-Strip-LITFL.png |
+| `litfl-Right-bundle-branch-block-with-T-wave-inversion` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Right-bundle-branch-block-with-T-wave-inversion.jpg |
+| `litfl-Right-ventricular-hypertrophy-with-T-wave-inversion` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Right-ventricular-hypertrophy-with-T-wave-inversion.jpg |
+| `litfl-ST-segment-depression-upsloping-downsloping-horizontal` | https://litfl.com/st-segment-ecg-library/ | https://litfl.com/wp-content/uploads/2018/10/ST-segment-depression-upsloping-downsloping-horizontal.png |
+| `litfl-ST-segment-morphology-in-myocardial-ischaemia` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/ST-segment-morphology-in-myocardial-ischaemia﻿.jpg |
+| `litfl-Sequence-of-conduction-in-LBBB` | https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2021/01/Sequence-of-conduction-in-LBBB.png |
+| `litfl-Sequence-of-conduction-in-RBBB` | https://litfl.com/right-bundle-branch-block-rbbb-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Sequence-of-conduction-in-RBBB.png |
+| `litfl-Slow-Fast-2-2` | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Slow-Fast-2-2.jpg |
+| `litfl-Slow-Fast-Typical-AVNRT-Pseudo-R--waves-in-V1-2` | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Slow-Fast-Typical-AVNRT-Pseudo-R’-waves-in-V1-2.png |
+| `litfl-Supraventricular-tachycardia-SVT-Rhythm-Strip` | https://litfl.com/supraventricular-tachycardia-svt-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Supraventricular-tachycardia-SVT-Rhythm-Strip.jpg |
+| `litfl-T-wave-flattening-in-hypokalaemia` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/T-wave-flattening-in-hypokalaemia.jpg |
+| `litfl-T-waves-digoxin-effect` | https://litfl.com/digoxin-effect-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/T-waves-digoxin-effect.jpg |
+| `litfl-T-waves-return-to-normal-as-ischaemia-resolves` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/T-waves-return-to-normal-as-ischaemia-resolves.jpg |
+| `litfl-Type-A-WPW-ECG-3` | https://litfl.com/pre-excitation-syndromes-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Type-A-WPW-ECG-3.jpg |
+| `litfl-WPW-Delta-wave-preexcitation` | https://litfl.com/pre-excitation-syndromes-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/WPW-Delta-wave-preexcitation.png |
+| `litfl-WPW-Type-B-ECG-3` | https://litfl.com/pre-excitation-syndromes-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/WPW-Type-B-ECG-3.jpg |
+| `litfl-WPW-in-SR` | https://litfl.com/pre-excitation-syndromes-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/WPW-in-SR.jpg |
+| `litfl-Wellens-Pattern-A-Type-1-T-wave` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/Wellens-Pattern-A-Type-1-T-wave.jpg |
+| `litfl-Wellens-Pattern-B-Type-2-T-wave` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/09/Wellens-Pattern-B-Type-2-T-wave.jpg |
+| `litfl-lateral-wall-ischemia-I-avl1-590x187` | https://litfl.com/t-wave-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/lateral-wall-ischemia-I-avl1-590x187.jpg |
+| `litfl-nstemi2` | https://litfl.com/myocardial-ischaemia-ecg-library/ | https://litfl.com/wp-content/uploads/2018/08/nstemi2.jpg |
