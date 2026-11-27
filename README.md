@@ -14,7 +14,7 @@ App iOS que fotografa um ECG em papel, digitaliza o traçado e roda um modelo de
 app iOS ──foto JPEG──▶ eletro-app-server (GPU) ──▶ pipeline.analyze ──▶ achados ou motivo da rejeição
 (scanner VisionKit)    POST /v1/analyze
 
-pipeline: foto → Open-ECG-Digitizer → sinal 12 derivações (mV, 500 Hz, 10 s) → ECGFounder → 150 rótulos
+pipeline: foto → Open-ECG-Digitizer → sinal 12 derivações (mV, 500 Hz, 10 s) → xresnet1d101 (PTB-XL) → 71 códigos SCP
 ```
 
 O app e o servidor são serviços separados. O digitalizador tem muito processamento fora da rede neural e licença
@@ -28,10 +28,10 @@ a calibrar com o benchmark).
 | Etapa | Projeto | Licença |
 |---|---|---|
 | Digitalização | [Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (U-Net + correção de perspectiva, 13 layouts) | CC BY-SA 4.0 |
-| Diagnóstico | [ECGFounder](https://github.com/PKUDigitalHealth/ECGFounder) (treinado em mais de 10 milhões de ECGs, 150 rótulos; NEJM AI 2025) | MIT |
+| Diagnóstico | xresnet1d101 do [benchmark do PTB-XL](https://github.com/helme/ecg_ptbxl_benchmarking) (Strodthoff et al., IEEE JBHI 2021; 71 códigos SCP), ajustado com entrada mascarada no 3×4 (`weights/`) | GPL-3.0 |
 | Avaliação | [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) renderizado em papel + foto simulada | CC BY 4.0 |
 
-O formato de saída do digitalizador é o mesmo de entrada do ECGFounder (12 × 5000, mesma ordem de derivações).
+O digitalizador entrega 12 × 5000 (500 Hz); o classificador reduz para 100 Hz e avalia janelas de 2,5 s, como no treino.
 Ressalva: no layout 3×4, cada derivação aparece só em 2,5 s, e o resto da entrada é preenchido com zero.
 Ver [limitações](docs/DEV_GUIDE.md#limitações-conhecidas).
 
@@ -40,7 +40,7 @@ Ver [limitações](docs/DEV_GUIDE.md#limitações-conhecidas).
 ```
 pipeline/
   digitize.py     wrapper do Open-ECG-Digitizer (imagem -> sinal)
-  classify.py     ECGFounder com o pré-processamento oficial
+  classify.py     classificador do benchmark do PTB-XL com o pré-processamento do treino
   analyze.py      foto -> Result (achados ou motivo da rejeição); usado pelo CLI e pelo servidor
   run_photos.py   CLI: fotos -> CSV do sinal + JSON do resultado
   render.py       gera ECG sintético em papel e simula foto de celular

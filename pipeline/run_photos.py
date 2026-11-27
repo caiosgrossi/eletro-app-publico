@@ -1,4 +1,4 @@
-"""Digitaliza fotos de ECG e roda o ECGFounder.
+"""Digitaliza fotos de ECG e roda o classificador.
 
 Uso: python -m pipeline.run_photos data/photos [--out data/output] [--top 8]
 Para cada imagem salva <nome>.json (resultado ou motivo da rejeição) e, se aceita, <nome>.csv (sinal em mV, 500 Hz).

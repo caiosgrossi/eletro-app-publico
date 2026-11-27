@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Prepara o pipeline e o servidor (Linux com GPU): venv, repositórios de terceiros, pesos e dados.
 # Baixa vários GB. O app iOS não precisa disto: use scripts/setup-ios.sh no Mac.
-# Uso: ./scripts/setup.sh [--pesquisa]   (--pesquisa: também ECGFlow e ECG-Image-Kit, para os experimentos)
+# Uso: ./scripts/setup.sh [--pesquisa]   (--pesquisa: também ECGFounder, ECGFlow e ECG-Image-Kit, para os experimentos)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DIGITIZER_REV=97a15087d4abcda843da8c58ee74b1d8f47e6f9a
+PTBXL_BENCH_REV=cdbf4e66d7e57d9b6a2657b6024716212b8d0afa
 ECGFOUNDER_REV=04edac702b61c91face519774ddcc0cd712fef23
 ECGFLOW_REV=0dfeffef62e86a05a5081faa1f7cc3dcffda11a7
 ECGFLOW_TIMM_REV=7ef6fe87fd0d2204a8a3c1fedf5e93e12eaffb31
@@ -33,7 +34,8 @@ fetch() {  # fetch <url> <destino>: baixa em .part e só renomeia no fim, para u
 }
 
 clone https://github.com/Ahus-AIM/Open-ECG-Digitizer.git Open-ECG-Digitizer "$DIGITIZER_REV"
-clone https://github.com/PKUDigitalHealth/ECGFounder.git ECGFounder "$ECGFOUNDER_REV"
+# Classificador: xresnet1d101 do benchmark do PTB-XL; os pesos (23 MB) vêm no próprio git.
+clone https://github.com/helme/ecg_ptbxl_benchmarking.git ecg_ptbxl_benchmarking "$PTBXL_BENCH_REV"
 
 # Pesos do digitalizador ficam no git-lfs: o clone traz só o ponteiro (< 1 MB), então baixa direto.
 for f in unet_weights_07072025.pt lead_name_unet_weights_07072025.pt; do
@@ -41,8 +43,6 @@ for f in unet_weights_07072025.pt lead_name_unet_weights_07072025.pt; do
   [ -f "$dst" ] && [ "$(wc -c < "$dst")" -lt 1000000 ] && rm "$dst"
   fetch "https://media.githubusercontent.com/media/Ahus-AIM/Open-ECG-Digitizer/$DIGITIZER_REV/weights/$f" "$dst"
 done
-fetch https://huggingface.co/PKUDigitalHealth/ECGFounder/resolve/main/12_lead_ECGFounder.pth \
-  third_party/ECGFounder/checkpoint/12_lead_ECGFounder.pth
 
 # Metadados do PTB-XL (os sinais são baixados sob demanda pelo benchmark).
 mkdir -p data/photos
@@ -51,6 +51,10 @@ for f in ptbxl_database.csv scp_statements.csv; do
 done
 
 if [ "$PESQUISA" = 1 ]; then
+  # ECGFounder: classificador anterior (150 rótulos), usado nos resultados do pôster.
+  clone https://github.com/PKUDigitalHealth/ECGFounder.git ECGFounder "$ECGFOUNDER_REV"
+  fetch https://huggingface.co/PKUDigitalHealth/ECGFounder/resolve/main/12_lead_ECGFounder.pth \
+    third_party/ECGFounder/checkpoint/12_lead_ECGFounder.pth
   # ECGFlow (1dViT ajustado no PTB-XL): candidato de comparação com o ECGFounder.
   clone https://github.com/4dm-labs/ecgflow.git ecgflow "$ECGFLOW_REV"
   clone https://github.com/4dm-labs/pytorch-image-models-ecgflow.git pytorch-image-models-ecgflow "$ECGFLOW_TIMM_REV"

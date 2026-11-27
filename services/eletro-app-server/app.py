@@ -79,13 +79,14 @@ def _mock_result(reason: str | None) -> dict:
         "layout": "standard_3x4_with_r1", "layout_cost": 0.243,
         "coverage": {lead: 1.0 if lead == "II" else 0.25 for lead in leads},
         "top": [],
-        "versions": {"pipeline": "mock", "digitizer": "mock", "ecgfounder": "mock"},
+        "versions": {"pipeline": "mock", "digitizer": "mock", "classifier": "mock"},
         "signal_mv": None,
     }
     if reason:
         return {**base, "status": "rejected", "reason": reason,
                 **({"layout": "Unknown layout"} if reason == "unknown_layout" else {})}
-    top = [("ABNORMAL ECG", 1.0), ("ATRIAL FIBRILLATION", 0.985), ("WITH RAPID VENTRICULAR RESPONSE", 0.975),
-           ("SEPTAL INFARCT", 0.927), ("SINUS RHYTHM", 0.856), ("NONSPECIFIC T WAVE ABNORMALITY", 0.724),
-           ("ST NOW DEPRESSED IN", 0.502), ("NONSPECIFIC T WAVE ABNORMALITY NOW EVIDENT IN", 0.429)]
+    top = [("atrial fibrillation", 0.998), ("anteroseptal myocardial infarction", 0.789), ("abnormal QRS", 0.753),
+           ("non-specific ST depression", 0.53), ("low amplitude T-waves", 0.401),
+           ("lateral myocardial infarction", 0.382), ("non-diagnostic T abnormalities", 0.362),
+           ("digitalis-effect", 0.361)]
     return {**base, "top": [{"label": lbl, "prob": p} for lbl, p in top]}

@@ -8,8 +8,8 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
-from . import DIGITIZER_DIR, ECGFOUNDER_DIR, LEADS, ROOT
-from .classify import ECGFounder
+from . import DIGITIZER_DIR, LEADS, PTBXL_BENCH_DIR, ROOT
+from .classify import Classifier
 from .digitize import Digitizer
 
 # Provisório até a calibração do R2/R3: no 3×4 cada derivação cobre ~25% do traçado, então abaixo disso
@@ -28,7 +28,7 @@ class Result:
     top: list[dict] = field(default_factory=list)
     versions: dict[str, str | None] = field(default_factory=dict)
     signal_mv: np.ndarray | None = None  # (12, 5000), NaN onde a derivação não foi impressa
-    probs: np.ndarray | None = None  # (150,), para avaliação; fica fora do JSON do servidor
+    probs: np.ndarray | None = None  # (71,), na ordem de Classifier.labels, para avaliação; fica fora do JSON do servidor
 
     def to_dict(self, with_signal: bool = False) -> dict:
         d = asdict(self)
@@ -50,10 +50,10 @@ def _git_rev(path) -> str | None:
 class Analyzer:
     def __init__(self, device: str | None = None, top_k: int = 8):
         self.digitizer = Digitizer(device)
-        self.model = ECGFounder(device)
+        self.model = Classifier(device)
         self.top_k = top_k
         self.versions = {"pipeline": _git_rev(ROOT), "digitizer": _git_rev(DIGITIZER_DIR),
-                         "ecgfounder": _git_rev(ECGFOUNDER_DIR)}
+                         "classifier": _git_rev(PTBXL_BENCH_DIR)}
 
     def __call__(self, image_path: str, gate: bool = True) -> Result:
         """gate=False só para avaliação: a foto continua marcada como rejeitada, mas recebe probabilidades

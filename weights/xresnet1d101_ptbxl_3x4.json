@@ -1,0 +1,14 @@
+{
+  "origem": "pipeline/train_masked.py --name ft_p08 --init pretrained --p-mask 0.8 --epochs 30 (commit f594e2b)",
+  "base": "ecg_ptbxl_benchmarking output/exp0 fastai_xresnet1d101 (tarefa all, 71 códigos SCP)",
+  "treino": "folds 1-8 do PTB-XL 1.0.3; época escolhida pelo fold 9 no 3x4 (época 26)",
+  "auroc_media_fold10": {
+    "sinal_completo": 0.9312,
+    "3x4_simulado": 0.9309,
+    "original_sem_ajuste": {
+      "sinal_completo": 0.9348,
+      "3x4_simulado": 0.8303
+    }
+  },
+  "obs": "média dos códigos com >= 10 positivos no fold; 3x4 simulado recortando o sinal original, sem foto nem digitalização"
+}

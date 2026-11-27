@@ -2,9 +2,10 @@
 
 O D0 tem 977 registros do PTB-XL; o número do diretório é o ecg_id (D0_000022 -> 22). Cada registro tem até 10
 imagens (variantes _02 ... _15: geradas, escaneadas, fotografadas, amassadas, na tela). Para cada registro do fold:
-  sinal original -> ECGFounder (teto)
+  sinal original -> classificador (teto)
   cada imagem    -> pipeline.analyze (o mesmo código do app)
-e tudo é comparado com o laudo mapeado para os 150 rótulos do ECGFounder, nos modos app e forçado do evaluate.py.
+e tudo é comparado com os 71 códigos SCP do laudo, nos modos app e forçado do evaluate.py.
+O classificador foi treinado nos folds 1-9: fora do fold 10 o resultado é otimista.
 
 Uso: python -m pipeline.evaluate_images [--fold 10] [--limit 5] [--name d0_fold10]
 Retoma de onde parou (cache por registro) e aceita --shard k/n como o evaluate.py.
@@ -22,25 +23,24 @@ import pandas as pd
 import wfdb
 from tqdm import tqdm
 
-from . import ECGFOUNDER_DIR, ROOT
+from . import LEADS, ROOT
 from .analyze import Analyzer
 from .benchmark import signal_metrics
-from .evaluate import OUT_ROOT, aligned_metrics, bootstrap_auroc
+from .evaluate import OUT_ROOT, aligned_metrics, bootstrap_auroc, label_matrix, save_cache, scp_codes
 
 D0_DIR = ROOT / "data" / "ecg-image-database" / "D0"
-CACHE_VERSION = 1
+CACHE_VERSION = 2  # v2: classificador do PTB-XL; guarda o sinal digitalizado para trocar de classificador sem
+# digitalizar de novo, e a cobertura por derivação e o layout para calibrar a rejeição só a partir do cache
 SOURCES_EXT = (".png", ".jpeg", ".jpg")  # os PDFs (_01, _14) são as mesmas páginas de _02 e _15
 
 
 def load_labels(fold: int) -> pd.DataFrame:
-    """Registros do D0 no fold (0 = todos), com o laudo como vetor de 150 rótulos do ECGFounder."""
-    lab = pd.read_csv(ECGFOUNDER_DIR / "csv" / "ptbxl_label.csv", usecols=["filename_hr", "label"])
-    lab.index = lab.filename_hr.str.extract(r"(\d+)_hr$")[0].astype(int)
+    """Registros do D0 no fold (0 = todos), com o laudo (scp_codes) como texto."""
     db = pd.read_csv(ROOT / "data" / "ptbxl" / "ptbxl_database.csv", index_col="ecg_id")
     ids = sorted(int(d.name.split("_")[1]) for d in D0_DIR.iterdir() if d.name.startswith("D0_"))
     if fold:
         ids = [i for i in ids if db.loc[i, "strat_fold"] == fold]
-    return lab.loc[ids]
+    return db.loc[ids, ["filename_hr", "scp_codes"]]
 
 
 def record_dir(ecg_id: int) -> Path:
@@ -64,6 +64,10 @@ def run_record(ecg_id: int, analyze: Analyzer, p_empty: np.ndarray) -> dict:
         out[f"{key}_status"] = r.reason or "ok"
         out[f"{key}_p"] = r.probs if r.probs is not None else p_empty
         if r.signal_mv is not None:
+            out[f"{key}_signal"] = r.signal_mv.astype(np.float32)
+            out[f"{key}_lead_coverage"] = np.array([r.coverage[lead] for lead in LEADS])
+            out[f"{key}_layout"] = r.layout
+            out[f"{key}_layout_cost"] = r.layout_cost
             out.update({f"{key}_{k}": v for k, v in signal_metrics(gt, r.signal_mv).items()})
             out.update({f"{key}_{k}": v for k, v in aligned_metrics(gt, r.signal_mv).items()})
     return out
@@ -71,7 +75,7 @@ def run_record(ecg_id: int, analyze: Analyzer, p_empty: np.ndarray) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fold", type=int, default=10, help="fold do PTB-XL (0 = todo o D0)")
+    ap.add_argument("--fold", type=int, default=10, help="fold do PTB-XL (0 = todo o D0, inclusive os folds de treino)")
     ap.add_argument("--min-pos", type=int, default=10, help="mínimo de positivos para reportar a classe")
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--limit", type=int, default=None, help="só os N primeiros registros (teste rápido)")
@@ -110,7 +114,7 @@ def main() -> None:
         for i in bar:
             with contextlib.redirect_stdout(log):
                 res = run_record(i, analyze, p_empty)
-            np.savez(cache / f"{i}.npz", **res)
+            save_cache(cache / f"{i}.npz", res)
             keys = [k[:-7] for k in res if k.endswith("_status")]
             rejected += sum(res[f"{k}_status"] != "ok" for k in keys)
             bar.set_postfix(rejeitadas=rejected, s_por_imagem=f"{np.mean([res[f'{k}_seconds'] for k in keys]):.1f}")
@@ -119,11 +123,11 @@ def main() -> None:
         print(f"parte {shard[0]}/{shard[1]} concluída ({len(mine)} ECGs). Agregue rodando o mesmo comando sem --shard "
               "quando todas as partes terminarem.")
         return
-    tasks = (ECGFOUNDER_DIR / "tasks.txt").read_text().strip().splitlines()
+    tasks = scp_codes()
 
     ids = list(labels.index)
     recs = [dict(np.load(cache / f"{i}.npz")) for i in ids]
-    y = np.stack([json.loads(s) for s in labels.label]).astype(int)
+    y = label_matrix(labels.scp_codes, tasks)
     ref = np.stack([r["p_ref"] for r in recs])
     pos = y.sum(0)
     cls = [j for j in range(len(tasks)) if pos[j] >= args.min_pos and pos[j] < len(ids)]

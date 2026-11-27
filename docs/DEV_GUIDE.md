@@ -19,10 +19,10 @@ Este guia é do pipeline e do servidor. Para só compilar o app iOS, use `./scri
 O script pode ser rodado de novo sem problema. Ele:
 
 1. cria `.venv` (Python 3.12) e instala `requirements.txt`;
-2. clona Open-ECG-Digitizer e ECGFounder em `third_party/`, fixados em commits testados;
+2. clona Open-ECG-Digitizer e o benchmark do PTB-XL (`ecg_ptbxl_benchmarking`, com os pesos do classificador) em
+   `third_party/`, fixados em commits testados;
 3. baixa os pesos sem precisar de git-lfs:
    - `third_party/Open-ECG-Digitizer/weights/*.pt` (U-Net de segmentação e de nomes de derivação, cerca de 110 MB);
-   - `third_party/ECGFounder/checkpoint/12_lead_ECGFounder.pth` (cerca de 370 MB, HuggingFace);
 4. baixa os metadados do PTB-XL em `data/ptbxl/`. Os sinais são baixados sob demanda pelo benchmark.
 
 Downloads interrompidos não ficam valendo: cada arquivo é baixado como `.part` e só é renomeado no fim, então basta
@@ -70,7 +70,7 @@ Saídas em `data/benchmark/`:
 - `results.csv`: uma linha por foto (Pearson, SNR, cobertura, layout, probabilidades);
 - `summary.json`: resumo por severidade, incluindo a taxa de layout reconhecido, a concordância do diagnóstico principal e o AUROC por classe (sinal original vs. foto digitalizada).
 
-O AUROC do "sinal original" é o teto: o que o ECGFounder acerta sem perda nenhuma. A diferença para o da "foto digitalizada" é o custo da foto e da digitalização.
+O AUROC do "sinal original" é o teto: o que o classificador acerta sem perda nenhuma. A diferença para o da "foto digitalizada" é o custo da foto e da digitalização.
 
 ## Uso em código
 
@@ -85,11 +85,11 @@ Por etapa:
 
 ```python
 from pipeline.digitize import Digitizer
-from pipeline.classify import ECGFounder
+from pipeline.classify import Classifier
 
-dig, model = Digitizer(), ECGFounder()
+dig, model = Digitizer(), Classifier()
 d = dig("foto.jpg")                  # d.signal_mv: (12, 5000), d.layout, d.layout_cost
-probs = model.predict(d.signal_mv)   # (150,) probabilidades sigmoid
+probs = model.predict(d.signal_mv)   # (71,) probabilidades sigmoid, na ordem de model.labels (códigos SCP)
 print(model.top(probs))
 ```
 
@@ -97,11 +97,13 @@ print(model.top(probs))
 
 - **Configuração do digitalizador:** é a `inference_wrapper.yml` oficial, mudando só `device`, caminhos absolutos e `lead_layouts_all.yml` (13 layouts). As outras configurações do repositório são para conjuntos de dados específicos. A `reduced`, por exemplo, só aceita as páginas divididas do hospital Ahus.
 - **Saída:** `LeadIdentifier` com `target_num_samples=5000`, ou seja, 10 s a 500 Hz, em µV, convertido para mV no wrapper.
-- **Pré-processamento do ECGFounder** (igual ao `dataset.py` oficial): NaN vira 0, filtro notch de 50 Hz, passa-banda de 0,67–40 Hz, remoção da linha de base por mediana e z-score global.
+- **Classificador:** xresnet1d101 da tarefa "all" (`output/exp0`), treinado nos folds 1–9 do PTB-XL 1.0.1 e ajustado por `pipeline.train_masked` (folds 1–8, 80% dos exemplos mascarados como o papel 3×4) em `weights/xresnet1d101_ptbxl_3x4.pth`; a procedência e as AUROCs estão no `.json` ao lado. Só o fold 10 é teste limpo.
+- **Retreinar:** `python -m pipeline.train_masked --name <nome>` (o cache de 1 GB a 100 Hz em `data/ptbxl/x100.npy` é gerado na primeira vez a partir de `ptb-xl-1.0.3/records500`); cerca de 4 s por época numa RTX 4090/5090.
+- **Pré-processamento** (igual ao do treino): NaN vira 0, redução de 500 para 100 Hz (`resample_poly`), padronização com a média e o desvio global do treino (`standard_scaler.pkl`), janelas de 2,5 s com passo de 1,25 s e máximo entre janelas. Com os pesos originais, reproduz a AUROC média publicada (0,925) no fold 10.
 
 ## Limitações conhecidas
 
-- **Layout 3×4:** cada derivação tem só 2,5 s de sinal e os 7,5 s restantes viram zero. O ECGFounder foi treinado com 10 s completos, então a precisão cai. Use o benchmark para medir.
+- **Layout 3×4:** cada derivação tem só 2,5 s de sinal e os 7,5 s restantes viram zero. O classificador vê janelas de 2,5 s com as 12 derivações simultâneas, o que o papel 3×4 não tem, então a precisão cai. Use o benchmark para medir.
 - **Impressão 12×1 de 10 s** é o formato ideal para o modelo, mas os traçados ficam menores e se sobrepõem mais. Ainda não foi medido.
 - **Layouts fora da lista** (por exemplo, a foto de exemplo do repositório do digitalizador, `data/photos/sample_phone.png`) são rejeitados.
 - O `benchmark.py` registra fotos com layout desconhecido como `ok=False`, mas ainda calcula as probabilidades delas.

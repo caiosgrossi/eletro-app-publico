@@ -1,7 +1,7 @@
 """Benchmark ponta a ponta com ground truth do PTB-XL.
 
-Para cada registro: sinal original -> ECGFounder (referência)
-                    sinal -> papel -> "foto" (severidade s) -> digitalização -> ECGFounder
+Para cada registro: sinal original -> classificador (referência)
+                    sinal -> papel -> "foto" (severidade s) -> digitalização -> classificador
 Mede fidelidade do sinal e quanto o diagnóstico muda por causa da digitalização.
 
 Uso: python -m pipeline.benchmark --per-class 10 --severities 0 0.5 1
@@ -20,7 +20,7 @@ import wfdb
 from sklearn.metrics import roc_auc_score
 
 from . import ROOT
-from .classify import ECGFounder
+from .classify import Classifier
 from .digitize import Digitizer
 from .render import render_paper, simulate_photo
 
@@ -28,17 +28,7 @@ PTBXL_URL = "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/"
 PTBXL_DIR = ROOT / "data" / "ptbxl"
 OUT_DIR = ROOT / "data" / "benchmark"
 
-# código SCP do PTB-XL -> rótulo do ECGFounder
-CLASSES = {
-    "NORM": "NORMAL ECG",
-    "AFIB": "ATRIAL FIBRILLATION",
-    "CLBBB": "LEFT BUNDLE BRANCH BLOCK",
-    "CRBBB": "RIGHT BUNDLE BRANCH BLOCK",
-    "IMI": "INFERIOR INFARCT",
-    "SBRAD": "SINUS BRADYCARDIA",
-    "STACH": "SINUS TACHYCARDIA",
-    "LVH": "LEFT VENTRICULAR HYPERTROPHY",
-}
+CLASSES = ["NORM", "AFIB", "CLBBB", "CRBBB", "IMI", "SBRAD", "STACH", "LVH"]  # códigos SCP do PTB-XL
 
 
 def pick_records(per_class: int, seed: int = 0) -> pd.DataFrame:
@@ -92,8 +82,10 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     recs = pick_records(args.per_class)
     print(f"{len(recs)} registros do PTB-XL (fold 10)")
-    digitizer, model = Digitizer(args.device), ECGFounder(args.device)
-    idx = {code: model.labels.index(lbl) for code, lbl in CLASSES.items()}
+    digitizer, model = Digitizer(args.device), Classifier(args.device)
+    idx = {code: model.labels.index(code) for code in CLASSES}
+    # ritmo sinusal está em ~3/4 dos laudos e seria o top-1 quase sempre
+    rank = [i for i, lbl in enumerate(model.labels) if lbl != "SR"]
     rng = np.random.default_rng(0)
 
     rows = []
@@ -118,8 +110,8 @@ def main() -> None:
             for code, i in idx.items():
                 row[f"gt_{code}"] = float(p_gt[i])
                 row[f"dig_{code}"] = float(p_dig[i])
-            row["top1_gt"] = model.labels[int(np.argmax(p_gt[1:]) + 1)]  # ignora "ABNORMAL ECG"
-            row["top1_dig"] = model.labels[int(np.nanargmax(p_dig[1:]) + 1)] if not np.isnan(p_dig).all() else None
+            row["top1_gt"] = model.labels[rank[int(np.argmax(p_gt[rank]))]]
+            row["top1_dig"] = model.labels[rank[int(np.nanargmax(p_dig[rank]))]] if not np.isnan(p_dig).all() else None
             rows.append(row)
             print(f"{ecg_id} s={sev:.1f} ok={row['ok']} r={row.get('pearson', np.nan):.3f} "
                   f"snr={row.get('snr_db', np.nan):.1f}dB {row['seconds']:.1f}s")

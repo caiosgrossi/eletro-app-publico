@@ -1,20 +1,24 @@
-"""Avaliação no fold de teste inteiro do PTB-XL contra os laudos, com o mapeamento oficial do ECGFounder.
+"""Avaliação no fold de teste inteiro do PTB-XL contra os laudos (os 71 códigos SCP).
 
-Para cada registro: sinal original -> ECGFounder (teto)
+Para cada registro: sinal original -> classificador (teto)
                     sinal -> papel -> foto simulada (severidade s) -> pipeline.analyze (o mesmo código do app)
-O ground truth diagnóstico é o laudo do PTB-XL mapeado para os 150 rótulos (third_party/ECGFounder/csv/ptbxl_label.csv).
+O ground truth é o laudo do PTB-XL: cada código SCP presente em scp_codes, com qualquer probabilidade, conta como positivo.
+O classificador foi treinado nos folds 1-9 (PTB-XL 1.0.1), então só o fold 10 é teste limpo.
 Reporta as classes com pelo menos --min-pos positivos no fold, com IC de 95% por bootstrap de registros, em dois modos:
   app:     como o app, só nas fotos aceitas pelo filtro (mais a taxa de rejeição);
   forçado: em todas as fotos, classificando o que foi digitalizado mesmo quando o app rejeitaria; sem sinal algum
            (erro de digitalização), o modelo recebe um sinal vazio.
 
-Uso: python -m pipeline.evaluate --severities 0 [--limit 20] [--name fold10]
+Uso: python -m pipeline.evaluate --severities 0 [--layout 12x1] [--limit 20] [--name fold10]
 Retoma de onde parou: cada registro fica em cache em <saída>/cache/.
 Em paralelo: rode --shard 1/2 e --shard 2/2 com o mesmo --name (cada um só preenche o cache) e depois o mesmo comando
 sem --shard, que só agrega.
+No 12x1 rode um processo só: cada um usa 10-13 GB de GPU e dois na RTX 4090 falham por falta de memória (e as fotos
+ficariam no cache como digitization_error).
 """
 
 import argparse
+import ast
 import contextlib
 import json
 import subprocess
@@ -28,24 +32,39 @@ import wfdb
 from sklearn.metrics import roc_auc_score
 from tqdm import tqdm
 
-from . import ECGFOUNDER_DIR, ROOT
+from . import ROOT
 from .analyze import Analyzer
 from .benchmark import load_record, signal_metrics
-from .render import render_paper, simulate_photo
+from .render import LAYOUTS, render_paper, simulate_photo
 
 PTBXL_FULL = ROOT / "ptb-xl-1.0.3"  # cópia completa local, se existir; senão baixa sob demanda
 OUT_ROOT = ROOT / "data" / "experiments"
-CACHE_VERSION = 2  # v2: probabilidades também nas fotos rejeitadas (modo forçado)
+# v2: probabilidades também nas fotos rejeitadas (modo forçado); v3: classificador do PTB-XL;
+# v4: sinal digitalizado no cache, para avaliar outro classificador sem digitalizar de novo
+CACHE_VERSION = 4
 MAX_LAG = 50  # amostras (100 ms): o traço digitalizado sai deslocado alguns ms em relação ao WFDB
 
 
+def save_cache(path: Path, res: dict) -> None:
+    # grava e só depois renomeia: uma interrupção no meio não deixa um .npz corrompido que quebraria a retomada
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez_compressed(tmp, **res)
+    tmp.replace(path)
+
+
+def scp_codes() -> list[str]:
+    """Os 71 códigos na ordem das saídas do classificador."""
+    return sorted(pd.read_csv(ROOT / "data" / "ptbxl" / "scp_statements.csv", index_col=0).index)
+
+
 def load_labels(fold: int) -> pd.DataFrame:
-    """Laudo de cada registro do fold, já como vetor de 150 rótulos do ECGFounder."""
-    lab = pd.read_csv(ECGFOUNDER_DIR / "csv" / "ptbxl_label.csv", usecols=["filename_hr", "label"])
-    lab.index = lab.filename_hr.str.extract(r"(\d+)_hr$")[0].astype(int)
+    """Registros do fold com o laudo (scp_codes) como texto, como no ptbxl_database.csv."""
     db = pd.read_csv(ROOT / "data" / "ptbxl" / "ptbxl_database.csv", index_col="ecg_id")
-    ids = db.index[db.strat_fold == fold]
-    return lab.loc[ids]
+    return db.loc[db.strat_fold == fold, ["filename_hr", "scp_codes"]]
+
+
+def label_matrix(scp: pd.Series, codes: list[str]) -> np.ndarray:
+    return np.array([[c in ast.literal_eval(s) for c in codes] for s in scp], dtype=int)
 
 
 def read_signal(filename_hr: str) -> np.ndarray:
@@ -83,11 +102,11 @@ def aligned_metrics(gt: np.ndarray, est: np.ndarray) -> dict:
 
 
 def run_record(ecg_id: int, filename_hr: str, severities: list[float], analyze: Analyzer, work: Path,
-               p_empty: np.ndarray) -> dict:
+               p_empty: np.ndarray, layout: str) -> dict:
     gt = read_signal(filename_hr)
-    out = {"p_ref": analyze.model.predict(gt), "cache_version": CACHE_VERSION}
+    out = {"p_ref": analyze.model.predict(gt), "cache_version": CACHE_VERSION, "layout": layout}
     paper = work / f"{ecg_id}_paper.png"
-    render_paper(gt, str(paper))
+    render_paper(gt, str(paper), layout=layout)
     for sev in severities:
         photo = work / f"{ecg_id}_s{sev:.1f}.jpg"
         # seed por (registro, severidade): a mesma foto em qualquer execução
@@ -99,6 +118,7 @@ def run_record(ecg_id: int, filename_hr: str, severities: list[float], analyze: 
         out[f"{key}_status"] = r.reason or "ok"
         out[f"{key}_p"] = r.probs if r.probs is not None else p_empty
         if r.signal_mv is not None:
+            out[f"{key}_signal"] = r.signal_mv.astype(np.float16)
             out.update({f"{key}_{k}": v for k, v in signal_metrics(gt, r.signal_mv).items()})
             out.update({f"{key}_{k}": v for k, v in aligned_metrics(gt, r.signal_mv).items()})
         photo.unlink()
@@ -125,6 +145,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fold", type=int, default=10)
     ap.add_argument("--severities", type=float, nargs="+", default=[0.0])
+    ap.add_argument("--layout", choices=LAYOUTS, default="3x4", help="formato do papel impresso")
     ap.add_argument("--min-pos", type=int, default=30, help="mínimo de positivos no fold para reportar a classe")
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--limit", type=int, default=None, help="só os N primeiros registros (teste rápido)")
@@ -134,7 +155,7 @@ def main() -> None:
     args = ap.parse_args()
     shard = tuple(map(int, args.shard.split("/"))) if args.shard else None
 
-    out_dir = OUT_ROOT / (args.name or f"{date.today()}_fold{args.fold}")
+    out_dir = OUT_ROOT / (args.name or f"{date.today()}_fold{args.fold}_{args.layout}")
     cache, work = out_dir / "cache", out_dir / "work"
     cache.mkdir(parents=True, exist_ok=True)
     work.mkdir(exist_ok=True)
@@ -155,7 +176,7 @@ def main() -> None:
             return False
         z = np.load(f)
         return "cache_version" in z.files and int(z["cache_version"]) == CACHE_VERSION \
-            and all(f"{k}_p" in z.files for k in keys)
+            and str(z["layout"]) == args.layout and all(f"{k}_p" in z.files for k in keys)
 
     mine = labels.iloc[shard[0] - 1::shard[1]] if shard else labels
     todo = [row for row in mine.itertuples() if not cached(row.Index)]
@@ -169,8 +190,8 @@ def main() -> None:
         bar = tqdm(todo, desc=desc, unit="ECG", dynamic_ncols=True)
         for row in bar:
             with contextlib.redirect_stdout(log):
-                res = run_record(row.Index, row.filename_hr, args.severities, analyze, work, p_empty)
-            np.savez(cache / f"{row.Index}.npz", **res)
+                res = run_record(row.Index, row.filename_hr, args.severities, analyze, work, p_empty, args.layout)
+            save_cache(cache / f"{row.Index}.npz", res)
             rejected += sum(res[f"{k}_status"] != "ok" for k in keys)
             bar.set_postfix(rejeitadas=rejected, s_por_foto=f"{np.mean([res[f'{k}_seconds'] for k in keys]):.1f}")
         log.close()
@@ -178,12 +199,12 @@ def main() -> None:
         print(f"parte {shard[0]}/{shard[1]} concluída ({len(mine)} ECGs). Agregue rodando o mesmo comando sem --shard "
               "quando todas as partes terminarem.")
         return
-    tasks = (ECGFOUNDER_DIR / "tasks.txt").read_text().strip().splitlines()
+    tasks = scp_codes()
 
     # agrega a partir do cache
     ids = list(labels.index)
     recs = [dict(np.load(cache / f"{i}.npz")) for i in ids]
-    y = np.stack([json.loads(s) for s in labels.label]).astype(int)
+    y = label_matrix(labels.scp_codes, tasks)
     ref = np.stack([r["p_ref"] for r in recs])
     pos = y.sum(0)
     cls = [j for j in range(len(tasks)) if pos[j] >= args.min_pos and pos[j] < len(ids)]

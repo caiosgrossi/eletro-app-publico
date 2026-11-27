@@ -28,7 +28,7 @@ struct ResultView: View {
                 } header: {
                     Text("Achados")
                 } footer: {
-                    Text("Probabilidade estimada pelo modelo ECGFounder, sem calibração clínica.")
+                    Text("Probabilidade estimada por um modelo treinado no PTB-XL, sem calibração clínica.")
                 }
             } else {
                 Section {
