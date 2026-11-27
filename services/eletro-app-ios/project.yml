@@ -17,6 +17,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.ufmg.dcc.eletro.app
+        # o Assets.xcassets só tem as imagens dos rótulos; sem isto o XcodeGen exige um AppIcon que não existe
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
