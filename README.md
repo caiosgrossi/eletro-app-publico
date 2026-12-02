@@ -77,3 +77,12 @@ Para testar no simulador sem GPU, suba o servidor em modo mock no próprio Mac: 
 
 Endpoints do servidor em [services/eletro-app-server/README.md](services/eletro-app-server/README.md) e o resto em
 [docs/DEV_GUIDE.md](docs/DEV_GUIDE.md).
+
+## Licença
+
+Copyright (C) 2026 Caio Souza Grossi, Giovanna Lara Viana e Artur Xavier.
+
+Este repositório é distribuído sob a [GPL-3.0](LICENSE), porque os pesos em `weights/` derivam dos do benchmark do
+PTB-XL, que são GPL-3.0. Os componentes de terceiros mantêm as próprias licenças (tabela acima): o Open-ECG-Digitizer é
+CC BY-SA 4.0, com citação obrigatória, e os exemplos do LITFL usados no app são CC BY-NC-SA 4.0
+([EXEMPLOS-LITFL.md](services/eletro-app-ios/EXEMPLOS-LITFL.md)).

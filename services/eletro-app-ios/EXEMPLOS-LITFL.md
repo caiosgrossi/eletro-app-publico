@@ -2,7 +2,7 @@
 
 As imagens `litfl-*` em `EletroApp/Assets.xcassets` vêm da ECG Library do Life in the Fast Lane
 (https://litfl.com/ecg-library/), sob a licença CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/),
-e não da licença MIT do resto do repositório. Foram recortadas nas bordas e reduzidas para até 1600 px de largura.
+e não da licença GPL-3.0 do resto do repositório. Foram recortadas nas bordas e reduzidas para até 1600 px de largura.
 O app mostra o crédito e o link da página de origem junto das imagens de cada rótulo.
 
 A escolha das imagens de cada código SCP e as legendas em português são nossas e ainda precisam de revisão clínica.
