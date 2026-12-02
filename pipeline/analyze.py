@@ -71,6 +71,9 @@ class Analyzer:
         if d.layout == "Unknown layout":
             # sem layout as derivações estão em posição arbitrária
             reason = "unknown_layout"
+        elif d.n_rows != d.layout_rows:
+            # com o filtro 3×4, um 12×1 é encaixado num 3×4 e passa na cobertura com as derivações trocadas
+            reason, detail = "unknown_layout", f"{d.n_rows} linhas de traçado; o layout {d.layout} tem {d.layout_rows}"
         elif missing := [lead for lead, c in coverage.items() if c < MIN_LEAD_COVERAGE]:
             reason, detail = "missing_leads", ", ".join(missing)
         if reason:

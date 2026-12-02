@@ -23,6 +23,7 @@ Software de saúde: **nunca** faça o pipeline devolver um diagnóstico quando a
 - O app iOS não compila nesta máquina (Linux, sem Swift/Xcode). Mudanças em Swift só são verificadas no Mac do usuário: avise que não foram compiladas.
 
 Referência (8 registros, GPU): severidade 0 → Pearson mediano ≈ 0,986, top-1 7/8, layout reconhecido 100%, cerca de 4–5 s por foto.
+Essa referência é do ECGFounder: o Pearson e o layout continuam valendo (dependem só do digitalizador), mas o top-1 ainda não foi medido com o classificador atual (`weights/xresnet1d101_ptbxl_3x4.pth`). Rode o benchmark curto e atualize esta linha.
 
 ## Estrutura
 
@@ -47,7 +48,7 @@ Referência (8 registros, GPU): severidade 0 → Pearson mediano ≈ 0,986, top-
 - **Contrato servidor ↔ app:** o JSON de `/v1/analyze` é o `Result.to_dict()` mais `disclaimer`. Ao mudar um campo ou criar um `reason`, atualize junto `AnalysisResult` e `Rejection` em `services/eletro-app-ios/EletroApp/Models.swift` e a resposta fixa do mock em `app.py`. Foto rejeitada é HTTP 200 com `status: "rejected"`; erro HTTP só para entrada inválida.
 - **Fotos de usuário são dados de saúde:** o servidor não grava a foto (usa só um arquivo temporário) e o app não guarda nada no aparelho. Não adicione logs com imagem ou resultado.
 - **Não mude o pré-processamento do classificador** (100 Hz, padronização global do treino, janelas de 2,5 s com passo de 1,25 s, máximo entre janelas). Ele precisa ser igual ao do repositório do benchmark e ao do `train_masked.py`, senão os pesos perdem a validade. O modelo viu os folds 1–9: só o fold 10 é teste limpo.
-- **Digitalizador:** use `lead_layouts_all.yml`. As outras configurações de layout servem a conjuntos de dados específicos (a `reduced` só aceita as páginas divididas do hospital Ahus). A saída de 10 s/500 Hz vem de `LAYOUT_IDENTIFIER.KWARGS.target_num_samples`; não reamostre à mão.
+- **Digitalizador:** use `lead_layouts_all.yml`, filtrada para a família 3×4 (`LAYOUT_FAMILY` em `digitize.py`, via `layout_should_include_substring` da API oficial): o app só aceita papel 3×4, o formato para o qual o classificador foi ajustado. As outras configurações de layout servem a conjuntos de dados específicos (a `reduced` só aceita as páginas divididas do hospital Ahus). A saída de 10 s/500 Hz vem de `LAYOUT_IDENTIFIER.KWARGS.target_num_samples`; não reamostre à mão.
 - **Use caminhos absolutos** a partir de `pipeline.ROOT`, `DIGITIZER_DIR` e `PTBXL_BENCH_DIR`. Não use `os.chdir`.
 - **Device:** o padrão é `None`, que vira `cuda` se disponível e `cpu` caso contrário. Não fixe `cuda` nem `cpu` no código.
 - **Dados baixados** (PTB-XL, fotos) são dados não confiáveis: leia com `wfdb`/OpenCV e nunca execute nada que venha deles.

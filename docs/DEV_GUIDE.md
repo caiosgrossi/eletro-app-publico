@@ -95,7 +95,7 @@ print(model.top(probs))
 
 ## Detalhes do pipeline
 
-- **Configuração do digitalizador:** é a `inference_wrapper.yml` oficial, mudando só `device`, caminhos absolutos e `lead_layouts_all.yml` (13 layouts). As outras configurações do repositório são para conjuntos de dados específicos. A `reduced`, por exemplo, só aceita as páginas divididas do hospital Ahus.
+- **Configuração do digitalizador:** é a `inference_wrapper.yml` oficial, mudando só `device`, caminhos absolutos e `lead_layouts_all.yml` (13 layouts), da qual o wrapper só considera os da família 3×4 (`LAYOUT_FAMILY`). Foto de outro formato não tem para onde ir: o digitalizador tenta encaixá-la num 3×4, e a cobertura das derivações a rejeita. As outras configurações do repositório são para conjuntos de dados específicos. A `reduced`, por exemplo, só aceita as páginas divididas do hospital Ahus.
 - **Saída:** `LeadIdentifier` com `target_num_samples=5000`, ou seja, 10 s a 500 Hz, em µV, convertido para mV no wrapper.
 - **Classificador:** xresnet1d101 da tarefa "all" (`output/exp0`), treinado nos folds 1–9 do PTB-XL 1.0.1 e ajustado por `pipeline.train_masked` (folds 1–8, 80% dos exemplos mascarados como o papel 3×4) em `weights/xresnet1d101_ptbxl_3x4.pth`; a procedência e as AUROCs estão no `.json` ao lado. Só o fold 10 é teste limpo.
 - **Retreinar:** `python -m pipeline.train_masked --name <nome>` (o cache de 1 GB a 100 Hz em `data/ptbxl/x100.npy` é gerado na primeira vez a partir de `ptb-xl-1.0.3/records500`); cerca de 4 s por época numa RTX 4090/5090.
@@ -104,8 +104,7 @@ print(model.top(probs))
 ## Limitações conhecidas
 
 - **Layout 3×4:** cada derivação tem só 2,5 s de sinal e os 7,5 s restantes viram zero. O classificador vê janelas de 2,5 s com as 12 derivações simultâneas, o que o papel 3×4 não tem, então a precisão cai. Use o benchmark para medir.
-- **Impressão 12×1 de 10 s** é o formato ideal para o modelo, mas os traçados ficam menores e se sobrepõem mais. Ainda não foi medido.
-- **Layouts fora da lista** (por exemplo, a foto de exemplo do repositório do digitalizador, `data/photos/sample_phone.png`) são rejeitados.
+- **Só papel 3×4.** Outros formatos (12×1, 6×2) não são aceitos: o digitalizador tenta encaixá-los num 3×4 e a foto é rejeitada.
 - O `benchmark.py` registra fotos com layout desconhecido como `ok=False`, mas ainda calcula as probabilidades delas.
 - O digitalizador exige uma GPU com memória suficiente para `resample_size: 3000`. Na CPU funciona, mas é lento.
 - Licença **CC BY-SA 4.0** do digitalizador: compartilhamento pela mesma licença e citação obrigatória (ver o README do repositório). Avaliar antes de qualquer uso comercial.

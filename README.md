@@ -27,7 +27,7 @@ a calibrar com o benchmark).
 
 | Etapa | Projeto | Licença |
 |---|---|---|
-| Digitalização | [Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (U-Net + correção de perspectiva, 13 layouts) | CC BY-SA 4.0 |
+| Digitalização | [Open-ECG-Digitizer](https://github.com/Ahus-AIM/Open-ECG-Digitizer) (U-Net + correção de perspectiva; só os layouts 3×4) | CC BY-SA 4.0 |
 | Diagnóstico | xresnet1d101 do [benchmark do PTB-XL](https://github.com/helme/ecg_ptbxl_benchmarking) (Strodthoff et al., IEEE JBHI 2021; 71 códigos SCP), ajustado com entrada mascarada no 3×4 (`weights/`) | GPL-3.0 |
 | Avaliação | [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) renderizado em papel + foto simulada | CC BY 4.0 |
 
