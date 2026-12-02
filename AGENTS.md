@@ -35,6 +35,7 @@ Essa referência é do ECGFounder: o Pearson e o layout continuam valendo (depen
 - `pipeline/render.py`: papel sintético 3×4 com tira de ritmo e foto simulada.
 - `pipeline/benchmark.py`: avaliação com ground truth do PTB-XL.
 - `pipeline/evaluate.py`: fold de teste inteiro do PTB-XL contra os 71 códigos SCP do laudo, passando pelo `pipeline.analyze`; IC por bootstrap e cache por registro.
+- `pipeline/evaluate_code.py`: validação externa no CODE-test (827 exames, 6 classes) contra residentes e estudantes.
 - `pipeline/evaluate_images.py`: o mesmo contra as imagens reais do ECG-Image-Database (pasta D0, `D0_<ecg_id>`), uma avaliação por variante de imagem. Rode um processo só: as fotos de 12 MP não cabem em dois na RTX 4090.
 - `services/eletro-app-server/`: API FastAPI sobre o `pipeline.analyze` (`ELETRO_MOCK=1` sem modelos).
 - `services/eletro-app-ios/`: app SwiftUI (`project.yml` do XcodeGen; o `.xcodeproj` é gerado e fica fora do git).
@@ -56,5 +57,5 @@ Essa referência é do ECGFounder: o Pearson e o layout continuam valendo (depen
 
 ## Limitações conhecidas (não "conserte" sem medir)
 
-- No layout 3×4, cada derivação tem só 2,5 s, e o resto da entrada vira zero ao chegar no classificador. O ajuste fino mascarado levou a AUROC média do 3×4 simulado de 0,83 para 0,93 no fold 10, mas ainda falta medir com foto e digitalização (`evaluate.py`).
+- No layout 3×4, cada derivação tem só 2,5 s, e o resto da entrada vira zero ao chegar no classificador. O ajuste fino mascarado levou a AUROC média do 3×4 simulado de 0,83 para 0,93 no fold 10; com foto e digitalização, ela fica em 0,918 (papel sintético, 31 classes) e 0,899 nas imagens reais do D0 (6 classes).
 - Licença do digitalizador: CC BY-SA 4.0, com citação obrigatória. Classificador (código e pesos do benchmark do PTB-XL): GPL-3.0.

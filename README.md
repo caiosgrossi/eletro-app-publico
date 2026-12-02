@@ -32,8 +32,25 @@ a calibrar com o benchmark).
 | Avaliação | [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) renderizado em papel + foto simulada | CC BY 4.0 |
 
 O digitalizador entrega 12 × 5000 (500 Hz); o classificador reduz para 100 Hz e avalia janelas de 2,5 s, como no treino.
-Ressalva: no layout 3×4, cada derivação aparece só em 2,5 s, e o resto da entrada é preenchido com zero.
-Ver [limitações](docs/DEV_GUIDE.md#limitações-conhecidas).
+No papel 3×4, cada derivação aparece só em 2,5 s e o resto da entrada vira zero. Os pesos de `weights/` foram ajustados
+com entrada mascarada como o papel, e por isso o classificador perde pouco nesse formato. Ver
+[limitações](docs/DEV_GUIDE.md#limitações-conhecidas).
+
+## Resultados
+
+Medidos no fold 10 do PTB-XL, que o classificador nunca viu (AUROC média):
+
+| Entrada | AUROC | Fonte |
+|---|---|---|
+| Sinal completo de 10 s, pesos do benchmark | 0,935 | `train_masked.py` (`weights/*.json`) |
+| Recorte 3×4 do sinal, pesos do benchmark | 0,830 | `train_masked.py` (`weights/*.json`) |
+| Recorte 3×4 do sinal, pesos ajustados | 0,931 | `train_masked.py` (`weights/*.json`) |
+| Foto simulada → app, 31 classes (severidade 0 / 1) | 0,918 / 0,908 | `evaluate.py` |
+| Imagens reais do ECG-Image-Database → app, 6 classes (1.100 imagens) | 0,899 (sinal original: 0,926) | `evaluate_images.py` |
+
+Na validação externa (CODE-test, 827 exames do Brasil, `evaluate_code.py`), o app ordena bem os exames (AUROC média
+0,977), mas, no limiar escolhido no PTB-XL, seu F1 médio (0,66) fica abaixo do de residentes e estudantes
+(0,82–0,86).
 
 ## Estrutura
 
@@ -44,13 +61,18 @@ pipeline/
   analyze.py      foto -> Result (achados ou motivo da rejeição); usado pelo CLI e pelo servidor
   run_photos.py   CLI: fotos -> CSV do sinal + JSON do resultado
   render.py       gera ECG sintético em papel e simula foto de celular
-  benchmark.py    avaliação ponta a ponta com ground truth do PTB-XL
+  benchmark.py    teste rápido de ponta a ponta com ground truth do PTB-XL
+  train_masked.py ajuste fino do classificador com entrada mascarada no 3×4
+  evaluate.py     fold 10 do PTB-XL inteiro em papel sintético, contra os laudos
+  evaluate_images.py  imagens reais do ECG-Image-Database (pasta D0)
+  evaluate_code.py    validação externa no CODE-test, contra residentes e estudantes
+weights/          pesos ajustados do classificador (GPL-3.0) e a procedência deles
 services/
   eletro-app-server/  API FastAPI sobre o pipeline.analyze (modo mock sem modelos)
   eletro-app-ios/     app SwiftUI: scanner, envio, resultado (projeto gerado pelo XcodeGen)
 scripts/setup.sh      pipeline e servidor: ambiente, repositórios de terceiros e pesos
 scripts/setup-ios.sh  app: gera e abre o projeto do Xcode
-docs/DEV_GUIDE.md como rodar
+docs/DEV_GUIDE.md     como rodar e avaliar
 ```
 
 ## Início rápido

@@ -20,8 +20,8 @@ ELETRO_MOCK=1 .venv/bin/python -m uvicorn --app-dir services/eletro-app-server a
 - `POST /v1/analyze` (multipart, campo `image`, JPEG ou PNG até 15 MB)
   - `?signal=true` inclui `signal_mv` (12 × 5000 em mV, `null` onde a derivação não foi impressa)
   - `?mock_reason=unknown_layout` (só no mock) simula uma rejeição
-  - 200 com `status: "ok"` (diagnósticos em `top`) ou `status: "rejected"` (`reason`: `digitization_error`,
-    `unknown_layout`, `missing_leads`). Foto rejeitada não é erro HTTP: o app mostra o motivo e pede outra foto.
+  - 200 com `status: "ok"` (principais diagnósticos em `top` e os 71 códigos SCP em `scores`) ou
+    `status: "rejected"` (`reason`: `digitization_error`, `unknown_layout`, `missing_leads`). Foto rejeitada não é erro HTTP: o app mostra o motivo e pede outra foto.
   - 413 para imagem grande demais e 415 para formato não suportado (o iOS deve converter HEIC para JPEG).
 
 ```bash
@@ -29,4 +29,4 @@ curl -F image=@foto.jpg localhost:8000/v1/analyze
 ```
 
 A foto não é gravada: ela fica em um arquivo temporário apagado ao fim da requisição. As requisições são processadas
-uma de cada vez, porque há um só modelo na GPU (cerca de 4–5 s por foto).
+uma de cada vez, porque há um só modelo na GPU (cerca de 5–9 s por foto, com o dewarping).
