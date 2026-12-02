@@ -102,7 +102,7 @@ Endpoints do servidor em [services/eletro-app-server/README.md](services/eletro-
 
 ## Licença
 
-Copyright (C) 2026 Caio Souza Grossi, Giovanna Lara Viana e Artur Xavier.
+Copyright (C) 2026 Caio Souza Grossi e Giovanna Lara Viana.
 
 Este repositório é distribuído sob a [GPL-3.0](LICENSE), porque os pesos em `weights/` derivam dos do benchmark do
 PTB-XL, que são GPL-3.0. Os componentes de terceiros mantêm as próprias licenças (tabela acima): o Open-ECG-Digitizer é
